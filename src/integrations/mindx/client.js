@@ -10,7 +10,9 @@ const config = {
   projectId: import.meta.env.VITE_MINDX_FIREBASE_PROJECT_ID,
   appId: import.meta.env.VITE_MINDX_FIREBASE_APP_ID,
 };
-export const mindxConfigured = Boolean(config.apiKey && config.authDomain && config.projectId && config.appId);
+const looksValid = (value) => typeof value === "string" && value.trim().length >= 4 &&
+  !/^(?:\.{3}|your[-_ ]|replace[-_ ]|undefined|null)/i.test(value.trim());
+export const mindxConfigured = Object.values(config).every(looksValid);
 const name = "mindx-salary-secondary";
 const app = mindxConfigured ? (getApps().some((candidate) => candidate.name === name) ? getApp(name) : initializeApp(config, name)) : null;
 export const mindxAuth = app ? getAuth(app) : null;

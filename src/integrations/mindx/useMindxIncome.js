@@ -25,7 +25,20 @@ export function useMindxIncome() {
   const connect = useCallback(async (email, password) => {
     if (!mindxAuth) throw new Error("Chưa cấu hình Firebase Salary Tracker.");
     await setPersistence(mindxAuth, browserLocalPersistence);
-    await signInWithEmailAndPassword(mindxAuth, email.trim(), password);
+    try {
+      await signInWithEmailAndPassword(mindxAuth, email.trim(), password);
+    } catch (reason) {
+      if (["auth/api-key-not-valid", "auth/invalid-api-key"].includes(reason?.code)) {
+        throw new Error("Firebase API key của Salary Tracker không hợp lệ trên bản deploy. Kiểm tra 4 biến VITE_MINDX_FIREBASE_* trong GitHub Actions (lấy từ Firebase Web config của Salary Tracker), rồi build/deploy lại.");
+      }
+      if (reason?.code === "auth/unauthorized-domain") {
+        throw new Error("Tên miền GitHub Pages chưa được cho phép trong Firebase Authentication của Salary Tracker.");
+      }
+      if (["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found"].includes(reason?.code)) {
+        throw new Error("Thông tin đăng nhập Salary Tracker chưa đúng hoặc tài khoản chưa được bật Email/Password.");
+      }
+      throw reason;
+    }
   }, []);
   const disconnect = useCallback(() => mindxAuth ? signOut(mindxAuth) : Promise.resolve(), []);
   return { ...state, account: account || null, checkingAuth: account === undefined,

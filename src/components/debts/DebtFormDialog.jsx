@@ -3,7 +3,7 @@ import { useState } from "react";
 import useModalDialog from "../common/useModalDialog";
 import DatePicker from "../common/DatePicker";
 import { button, input, muted, primary } from "../finance/ui";
-import { formatVndAsThousands, sanitizeThousandsInput } from "../../utils/moneyInput";
+import { formatVndAsThousands, parseThousandsToVnd, sanitizeThousandsInput } from "../../utils/moneyInput";
 import { localDate } from "../../utils/finance";
 import { validateDebt } from "../../utils/debts";
 
@@ -18,6 +18,7 @@ export default function DebtFormDialog({ debt, initialDirection = "payable", onS
   const [error, setError] = useState("");
   const modal = useModalDialog(onClose, saving);
   const hasPayments = Boolean(debt?.payments?.length);
+  const parsed = parseThousandsToVnd(amount);
 
   async function submit(event) {
     event.preventDefault();
