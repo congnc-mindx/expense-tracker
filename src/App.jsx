@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { doc, runTransaction } from "firebase/firestore";
 import { db } from "./firebase/client";
 import { useTransactions } from "./hooks/useTransactions";
+import useDebts from "./hooks/useDebts";
 import { useCloudCollection } from "./firebase/useCloudCollection";
 import FinanceLayout from "./components/finance/FinanceLayout";
 import TransactionModal from "./components/finance/TransactionModal";
@@ -26,6 +27,7 @@ import { localDate as todayDate } from "./utils/finance";
 import { useMindxIncome } from "./integrations/mindx/useMindxIncome";
 import { mindxSalaryTransactions, legacyMindxReceiptsExcluded } from "./integrations/mindx/projection";
 import { automaticRecurringExpenses } from "./utils/automaticLedger";
+import { buildNotifications } from "./utils/notifications";
 
 function validBudget(budget) {
   return budget && Number.isSafeInteger(budget.total) && budget.total >= 0 && budget.categories &&
@@ -85,6 +87,7 @@ function FinanceApp({ user, onSignOut, signingOut, logoutError }) {
     [recurringRules, month, transactions, today]);
   const socialStore = useCloudCollection(user.uid, "socialEntries");
   const plansStore = useCloudCollection(user.uid, "plans");
+  const debtsStore = useDebts(user.uid);
   // A single read-only ledger feeds every financial summary. No duplicate
   // income/expense document is created for mindX projections or recurring costs.
   const mindxLedger = useMemo(() => mindxSalaryTransactions(mindx.rows, mindx.account?.uid,
@@ -110,6 +113,20 @@ function FinanceApp({ user, onSignOut, signingOut, logoutError }) {
   const budget = resolvedBudget.budget;
   const budgetError = budgetStore.error || (!validBudget(budget) ? "Dữ liệu ngân sách tháng không hợp lệ." : "");
   const rows = monthRows(combinedTransactions, month);
+  // Alerts for the header bell: derived from data already loaded, never stored.
+  // Budget alerts always refer to the CURRENT month, whatever month is being viewed.
+  const notifications = useMemo(() => {
+    const currentBudget = resolveMonthlyBudget(budgetStore.rows, today.slice(0, 7)).budget;
+    return buildNotifications({
+      debts: debtsStore.rows, today, transactions: combinedTransactions,
+      budget: validBudget(currentBudget) ? currentBudget : null,
+      categoryName: (id) => categoryConfig.expense.find((c) => c.id === id)?.name || id,
+    });
+  }, [debtsStore.rows, budgetStore.rows, combinedTransactions, categoryConfig, today]);
+  function openNotification(item) {
+    if (item.month) setMonth(item.month);
+    navigate(item.page);
+  }
   const usedCategoryIds = useMemo(() => [...new Set([...transactions.map((tx) => tx.category).filter(Boolean), ...categoryIdsInBudgets(budgetStore.rows), ...recurringRules.map(rule=>rule.category)])], [transactions, budgetStore.rows, recurringRules]);
   const readError = error || budgetError || socialStore.error || preferences.error;
   const busy = loading || budgetStore.loading || socialStore.loading || preferences.loading;
@@ -185,9 +202,9 @@ function FinanceApp({ user, onSignOut, signingOut, logoutError }) {
     if (!validBudget(next)) throw new Error("Ngân sách có giá trị không hợp lệ.");
     await budgetStore.save(month, { ...next, updatedAt: Date.now() });
   }
-  return <CategoryProvider config={categoryConfig}><FinanceLayout page={page} onNavigate={navigate} month={month} onMonthChange={setMonth} dark={dark} onThemeChange={toggleTheme}
+  return <CategoryProvider config={categoryConfig}><FinanceLayout notifications={notifications} onNotificationSelect={openNotification} page={page} onNavigate={navigate} month={month} onMonthChange={setMonth} dark={dark} onThemeChange={toggleTheme}
     summaryMode={summaryMode} summaryYear={summaryYear} onSummaryYearChange={(y)=>setSummaryYear(clampYear(y))} availableYears={availableYears}
-    addLabel={page === "summary" && summaryMode === "twelve" ? "+ Thiết lập mục tiêu" : page === "plans" ? "+ Tạo kế hoạch" : page === "transactions" && transactionType === "recurring" ? "+ Thêm định kỳ" : undefined}
+    addLabel={page === "summary" && summaryMode === "twelve" ? "+ Lập mục tiêu" : page === "plans" ? "+ Tạo kế hoạch" : page === "transactions" && transactionType === "recurring" ? "+ Thêm định kỳ" : undefined}
     onAdd={() => page === "summary" && summaryMode === "twelve" ? setGoalAddSignal((n) => n + 1) : page === "plans" ? setPlanAddSignal((n) => n + 1) : page === "social" ? setSocialAddSignal((n) => n + 1) : page === "debts" ? setDebtAddSignal((n) => n + 1) : setModal({ type: page === "transactions" && transactionType !== "recurring" ? transactionType : "expense", recurring: page === "transactions" && transactionType === "recurring" })} onSignOut={onSignOut} signingOut={signingOut} logoutError={logoutError} user={user}>
     {themeError && <p role="alert" className="mb-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">{themeError}</p>}
     {readError && <p role="alert" className="mb-5 rounded-xl bg-rose-50 p-4 text-sm text-rose-700 dark:bg-rose-950 dark:text-rose-200">{readError}</p>}
@@ -195,7 +212,7 @@ function FinanceApp({ user, onSignOut, signingOut, logoutError }) {
       readError ? null : <>
         {page === "settings" && <SettingsPage user={user} dark={dark} onThemeChange={toggleTheme} categoryConfig={categoryConfig} onSaveCategories={saveCategories} usedCategoryIds={usedCategoryIds} mindx={mindx} transactions={transactions} />}
         {page === "social" && <SocialLedgerPage store={socialStore} addSignal={socialAddSignal} />}
-        {page === "debts" && <DebtsPage uid={user.uid} today={today} month={month} addSignal={debtAddSignal} />}
+        {page === "debts" && <DebtsPage store={debtsStore} today={today} month={month} addSignal={debtAddSignal} />}
         {page === "plans" && (plansStore.loading ? <div className="rounded-2xl bg-white p-8 text-center text-slate-500 dark:bg-slate-900">Đang tải kế hoạch từ Firebase…</div> : <PlansPage store={plansStore} addSignal={planAddSignal} />)}
         {page === "overview" && <OverviewPage rows={rows} allTransactions={combinedTransactions} month={month} onMonthChange={setMonth} budget={budget} onNavigate={navigate} />}
         {page === "transactions" && <TransactionsWorkspace type={transactionType} onTypeChange={setTransactionType} month={month} rows={[...rows,...recurringPreview]} recurringRules={recurringRules}

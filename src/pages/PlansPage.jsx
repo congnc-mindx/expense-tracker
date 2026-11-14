@@ -1,7 +1,7 @@
 import useIncrementalList from "../components/common/useIncrementalList";
 import PlanFilters from "../components/plans/PlanFilters";
 import FinanceCards from "../components/finance/FinanceCards";
-import { filterPlansByHorizon, groupPlansByHorizon, planHorizon } from "../utils/planHorizon";
+import { PLAN_HORIZONS, filterPlansByHorizon } from "../utils/planHorizon";
 import { filterPlansByPeriod } from "../utils/planPeriods";
 import { localDate } from "../utils/finance";
 import LoadMoreButton from "../components/common/LoadMoreButton";
@@ -25,7 +25,7 @@ function PlanCard({ plan, busy, onView, onEdit, onRemove, onToggleCompleted, onT
     <div className="flex items-start justify-between gap-2">
       <button type="button" className="flex min-w-0 items-start gap-3 text-left focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-emerald-600" onClick={() => onView(plan)}>
         <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#eef6ef] text-xl text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">{completed ? "✓" : category.icon}</span>
-        <span className="min-w-0"><span className="block text-xs font-semibold text-slate-500 dark:text-slate-400">{category.label} · {planHorizon(plan) === "long" ? "Dài hạn" : "Ngắn hạn"}</span>
+        <span className="min-w-0"><span className="block text-xs font-semibold text-slate-500 dark:text-slate-400">{category.label}</span>
           <span className="mt-1 block break-words text-base font-extrabold leading-snug hover:text-emerald-700 dark:hover:text-emerald-400 sm:text-lg">{plan.title}</span>
         </span>
       </button>
@@ -73,7 +73,7 @@ function PlanCard({ plan, busy, onView, onEdit, onRemove, onToggleCompleted, onT
 export default function PlansPage({ store, addSignal = 0 }) {
   const confirm = useConfirm();
   const [filter, setFilter] = useState("active");
-  const [horizon, setHorizon] = useState("all");
+  const [horizon, setHorizon] = useState("short");
   const [query, setQuery] = useState("");
   const [periodScope, setPeriodScope] = useState("all");
   const [periodMonth, setPeriodMonth] = useState(() => localDate().slice(0, 7));
@@ -90,11 +90,11 @@ export default function PlansPage({ store, addSignal = 0 }) {
   const periodPlans = useMemo(() => filterPlansByPeriod(store.rows, {
     scope: periodScope, month: periodMonth, year: periodYear,
   }), [store.rows, periodScope, periodMonth, periodYear]);
+  const horizonCounts = useMemo(() => Object.fromEntries(PLAN_HORIZONS.map(({ value }) => [value, filterPlansByHorizon(periodPlans, value).length])), [periodPlans]);
   const horizonPlans = useMemo(() => filterPlansByHorizon(periodPlans, horizon), [periodPlans, horizon]);
+  const horizonLabel = PLAN_HORIZONS.find((item) => item.value === horizon).label.toLowerCase();
   const plans = useMemo(() => filteredPlans(horizonPlans, { filter, query }), [horizonPlans, filter, query]);
   const paging = useIncrementalList(plans, [filter, horizon, query, periodScope, periodMonth, periodYear], 10);
-  const sections = useMemo(() => groupPlansByHorizon(paging.visible), [paging.visible]);
-  const groupCounts = useMemo(() => Object.fromEntries(groupPlansByHorizon(plans).map((group) => [group.value, group.plans.length])), [plans]);
   const total = horizonPlans.length;
   const active = horizonPlans.filter((item) => item.status !== "completed").length;
   const done = total - active;
@@ -155,47 +155,50 @@ export default function PlansPage({ store, addSignal = 0 }) {
 
   return <div className="grid min-w-0 gap-4 sm:gap-5">
     {(error || store.error) && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/30 dark:text-rose-300">{error || store.error}</p>}
-    <FinanceCards compact items={[
-      { label: "Đang thực hiện", value: `${active} kế hoạch`, color: "green", symbol: "✦" },
-      { label: "Đã hoàn thành", value: `${done} kế hoạch`, color: "blue", symbol: "✓" },
-      { label: "Dự chi chưa hoàn thành", value: plannedCost, color: "amber", symbol: "◎" },
-      { label: "Tổng chi phí đã chuẩn bị", value: totalPrepared, color: "green", symbol: "↗" },
-    ]} />
-    <PlanFilters
-      query={query} onQueryChange={setQuery}
-      status={filter} onStatusChange={setFilter}
-      horizon={horizon} onHorizonChange={setHorizon}
-      periodScope={periodScope} onPeriodScopeChange={setPeriodScope}
-      periodMonth={periodMonth} onPeriodMonthChange={setPeriodMonth}
-      periodYear={periodYear} onPeriodYearChange={setPeriodYear}
-      resultCount={plans.length}
-    />
-    {store.rows.length === 0 ? <section className={`${panel} grid justify-items-center gap-3 py-12 text-center`}>
-      <span className="grid size-16 place-items-center rounded-2xl bg-emerald-50 text-3xl text-emerald-700 dark:bg-emerald-950/40">✦</span>
-      <h2 className="text-lg font-extrabold">Một kế hoạch bắt đầu từ hôm nay</h2>
-      <p className={`max-w-md ${muted}`}>Tạo mục tiêu đầu tiên, ước tính số tiền và ngày muốn hoàn thành. Bạn có thể chia mục tiêu thành những đầu việc nhỏ.</p>
-      <button type="button" className={primary} onClick={() => setEditing(null)}>+ Tạo kế hoạch đầu tiên</button>
-    </section> : plans.length === 0 ? <section className={`${panel} py-10 text-center ${muted}`}>Không có kế hoạch phù hợp với bộ lọc hiện tại.</section> :
-      <div className="grid min-w-0 gap-6">
-        {sections.filter((section) => section.plans.length > 0).map((section) => (
-          <section key={section.value} aria-label={`Kế hoạch ${section.label.toLowerCase()}`} className="grid min-w-0 gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base font-extrabold">Kế hoạch {section.label.toLowerCase()}</h2>
-              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">{groupCounts[section.value]}</span>
-              <span className="text-xs text-slate-500 dark:text-slate-400">{section.description}</span>
-            </div>
-            <div className="grid min-w-0 items-stretch gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-              {section.plans.map((plan) => <PlanCard key={plan.id} plan={plan} busy={busyId !== null}
-                onView={(item) => setViewingId(item.id)} onEdit={setEditing} onRemove={removePlan}
-                onToggleCompleted={toggleCompleted} onToggleTask={toggleTask} />)}
-            </div>
-          </section>
-        ))}
-      </div>}
+    <div role="tablist" aria-label="Loại kế hoạch" className="flex min-w-0 w-full gap-2 sm:w-auto">
+      {PLAN_HORIZONS.map(({ value, label, description }) => {
+        const selected = horizon === value;
+        return <button key={value} id={`plan-tab-${value}`} type="button" role="tab" aria-selected={selected} aria-controls="plan-panel" title={description}
+          onClick={() => setHorizon(value)} className={`${selected ? primary : button} flex-1 sm:min-w-36 sm:flex-none`}>
+          {label}
+          <span className={`rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${selected ? "bg-white/25 text-white" : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"}`}>{horizonCounts[value]}</span>
+        </button>;
+      })}
+    </div>
+    <div id="plan-panel" role="tabpanel" aria-labelledby={`plan-tab-${horizon}`} className="grid min-w-0 gap-4 sm:gap-5">
+      <FinanceCards compact items={[
+        { label: "Đang thực hiện", value: `${active} kế hoạch`, color: "green", symbol: "✦" },
+        { label: "Đã hoàn thành", value: `${done} kế hoạch`, color: "blue", symbol: "✓" },
+        { label: "Dự chi chưa hoàn thành", value: plannedCost, color: "amber", symbol: "◎" },
+        { label: "Tổng chi phí đã chuẩn bị", value: totalPrepared, color: "green", symbol: "↗" },
+      ]} />
+      <PlanFilters
+        query={query} onQueryChange={setQuery}
+        status={filter} onStatusChange={setFilter}
+        periodScope={periodScope} onPeriodScopeChange={setPeriodScope}
+        periodMonth={periodMonth} onPeriodMonthChange={setPeriodMonth}
+        periodYear={periodYear} onPeriodYearChange={setPeriodYear}
+        resultCount={plans.length}
+      />
+      {store.rows.length === 0 ? <section className={`${panel} grid justify-items-center gap-3 py-12 text-center`}>
+        <span className="grid size-16 place-items-center rounded-2xl bg-emerald-50 text-3xl text-emerald-700 dark:bg-emerald-950/40">✦</span>
+        <h2 className="text-lg font-extrabold">Một kế hoạch bắt đầu từ hôm nay</h2>
+        <p className={`max-w-md ${muted}`}>Tạo mục tiêu đầu tiên, ước tính số tiền và ngày muốn hoàn thành. Bạn có thể chia mục tiêu thành những đầu việc nhỏ.</p>
+        <button type="button" className={primary} onClick={() => setEditing(null)}>+ Tạo kế hoạch đầu tiên</button>
+      </section> : horizonCounts[horizon] === 0 && periodScope === "all" ? <section className={`${panel} grid justify-items-center gap-3 py-10 text-center`}>
+        <h2 className="text-base font-extrabold">Chưa có kế hoạch {horizonLabel}</h2>
+        <button type="button" className={primary} onClick={() => setEditing(null)}>+ Tạo kế hoạch {horizonLabel}</button>
+      </section> : plans.length === 0 ? <section className={`${panel} py-10 text-center ${muted}`}>Không có kế hoạch phù hợp với bộ lọc hiện tại.</section> :
+        <div className="grid min-w-0 items-stretch gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+          {paging.visible.map((plan) => <PlanCard key={plan.id} plan={plan} busy={busyId !== null}
+            onView={(item) => setViewingId(item.id)} onEdit={setEditing} onRemove={removePlan}
+            onToggleCompleted={toggleCompleted} onToggleTask={toggleTask} />)}
+        </div>}
+    </div>
     <LoadMoreButton remaining={paging.remaining} batch={10} onClick={paging.loadMore} noun="kế hoạch" />
     <p className={`text-xs ${muted}`}>Các kế hoạch và tiền đã chuẩn bị là số liệu theo dõi riêng; chỉ giao dịch thật trong Thu nhập/Chi tiêu mới ảnh hưởng đến báo cáo tài chính.</p>
     {viewingPlan && <PlanDetailsDialog plan={viewingPlan} busy={busyId !== null} onClose={() => setViewingId(null)} onEdit={(p) => { setViewingId(null); setEditing(p); }} onToggleTask={toggleTask} />}
-    {editing !== undefined && <PlanDialog plan={editing} onSave={savePlan} onClose={() => setEditing(undefined)} />}
+    {editing !== undefined && <PlanDialog plan={editing} horizon={horizon} onSave={savePlan} onClose={() => setEditing(undefined)} />}
     {celebration && <CelebrationDialog plan={celebration} onClose={() => setCelebration(null)} />}
   </div>;
 }

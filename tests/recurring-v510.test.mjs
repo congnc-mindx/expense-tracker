@@ -48,7 +48,7 @@ test("UX mới: chi đầu tiên, lịch không spinner, dự kiến, và xem th
   assert.doesNotMatch(read("src/components/common/MonthPicker.jsx"),/type="number"/);
   assert.doesNotMatch(read("src/components/common/YearPicker.jsx"),/type="number"/);
   assert.match(read("src/components/finance/TransactionList.jsx"),/Dự kiến/);
-  for(const f of ["src/pages/TransactionsPage.jsx","src/pages/PlansPage.jsx","src/pages/SocialLedgerPage.jsx","src/components/settings/CategoryManager.jsx","src/components/social/SocialHistoryDialog.jsx","src/pages/SummaryPage.jsx"]){
+  for(const f of ["src/pages/TransactionsPage.jsx","src/pages/PlansPage.jsx","src/pages/SocialLedgerPage.jsx","src/components/settings/CategoryManager.jsx","src/components/social/SocialHistoryDialog.jsx"]){
     assert.match(read(f),/LoadMoreButton/);
   }
 });

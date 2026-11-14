@@ -51,11 +51,12 @@ test("Các lựa chọn lọc dùng SmartSelect; nút Mục tiêu nằm trong he
   const layout = src("components/finance/FinanceLayout.jsx");
   const yearSummary = src("pages/YearSummaryPage.jsx");
   assert.match(filters, /SmartSelect label="Lọc trạng thái kế hoạch"/);
-  assert.match(filters, /SmartSelect label="Lọc loại kế hoạch"/);
+  assert.doesNotMatch(filters, /Lọc loại kế hoạch/);
   assert.match(filters, /SmartSelect label="Lọc thời gian kế hoạch"/);
   assert.doesNotMatch(plans, /role="group" aria-label="Trạng thái kế hoạch"/);
-  assert.match(plans, /groupPlansByHorizon/);
-  assert.match(form, /Chọn loại kế hoạch/);
+  assert.match(plans, /filterPlansByHorizon/);
+  assert.match(plans, /role="tablist" aria-label="Loại kế hoạch"/);
+  assert.doesNotMatch(form, /Chọn loại kế hoạch/);
   assert.match(app, /setGoalAddSignal/);
   assert.match(layout, /"debts", "summary"/);
   assert.match(yearSummary, /previousAddSignal/);

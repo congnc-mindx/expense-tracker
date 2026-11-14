@@ -5,7 +5,6 @@ import LoadMoreButton from "../components/common/LoadMoreButton";
 import useIncrementalList from "../components/common/useIncrementalList";
 import { formatMoney } from "../utils/money";
 import { debtOverview, debtStatus, filterDebts, outstandingDebtAmount, paidDebtAmount, debtPayments } from "../utils/debts";
-import useDebts from "../hooks/useDebts";
 import DebtFormDialog from "../components/debts/DebtFormDialog";
 import DebtDetailsDialog from "../components/debts/DebtDetailsDialog";
 
@@ -80,8 +79,7 @@ function DebtCard({ debt, today, onOpen }) {
   </button>;
 }
 
-export default function DebtsPage({ uid, today, month, addSignal = 0 }) {
-  const store = useDebts(uid);
+export default function DebtsPage({ store, today, month, addSignal = 0 }) {
   const [direction, setDirection] = useState("all");
   const [status, setStatus] = useState("active");
   const [search, setSearch] = useState("");
@@ -156,6 +154,6 @@ export default function DebtsPage({ uid, today, month, addSignal = 0 }) {
 
     {selected && !form && <DebtDetailsDialog debt={selected} onClose={() => setSelectedId(null)} onEdit={() => edit(selected)} onDelete={store.remove}
       onPayment={store.addPayment} onRemovePayment={store.removePayment} />}
-    {form && <DebtFormDialog debt={form.debt} initialDirection={form.initialDirection} onSave={store.save} onClose={() => setForm(null)} />}
+    {form && <DebtFormDialog debt={form.debt} initialDirection={form.initialDirection} onSave={store.saveDebt} onClose={() => setForm(null)} />}
   </div>;
 }

@@ -9,7 +9,7 @@ test("Tổng kết Mục tiêu dùng popup mục tiêu, không hiện nút thêm
   const layout = read("src/components/finance/FinanceLayout.jsx");
   const app = read("src/App.jsx");
   assert.match(layout, /"debts", "summary"/);
-  assert.match(app, /summaryMode === "twelve" \? "\+ Thiết lập mục tiêu"/);
+  assert.match(app, /summaryMode === "twelve" \? "\+ Lập mục tiêu"/);
   assert.match(app, /setGoalAddSignal/);
   assert.doesNotMatch(read("src/pages/SettingsPage.jsx"), /yearGoals/);
   assert.match(read("src/pages/YearSummaryPage.jsx"), /YearGoalsDialog/);

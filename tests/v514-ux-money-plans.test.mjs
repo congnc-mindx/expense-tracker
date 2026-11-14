@@ -59,5 +59,5 @@ test("Kế hoạch dùng bộ lọc chung và thẻ số liệu nhỏ gọn", ()
   assert.match(filters, /Theo tháng/);
   assert.match(filters, /Theo năm/);
   assert.match(filters, /SmartSelect label="Lọc trạng thái kế hoạch"/);
-  assert.match(filters, /SmartSelect label="Lọc loại kế hoạch"/);
+  assert.doesNotMatch(filters, /Lọc loại kế hoạch/, "Loại kế hoạch nay chọn bằng hai tab trên trang");
 });

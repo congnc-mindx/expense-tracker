@@ -3,7 +3,7 @@ import MoneyEquivalent from "../common/MoneyEquivalent";
 import { input, button } from "../finance/ui";
 
 /** Optional, collapsible list of plan tasks. Parent owns data and persistence. */
-export default function PlanTaskEditor({ tasks, newTask, onNewTaskChange, onAddTask, onChangeTask, onRemoveTask, funding }) {
+export default function PlanTaskEditor({ tasks, newTask, onNewTaskChange, onAddTask, onChangeTask, onRemoveTask, funding, total }) {
   const [expanded, setExpanded] = useState(tasks.length > 0);
   const done = tasks.filter((task) => task.done).length;
   return (
@@ -44,10 +44,10 @@ export default function PlanTaskEditor({ tasks, newTask, onNewTaskChange, onAddT
             maxLength={150} onChange={(event) => onNewTaskChange(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); onAddTask(); } }} />
           <button type="button" className={`${button} shrink-0`} disabled={!newTask.trim() || tasks.length >= 40} onClick={onAddTask}>+ Thêm</button>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-xs dark:bg-emerald-950/20">
-          <span>Đã phân bổ theo đầu việc</span>
-          <strong className="tabular-nums text-emerald-700 dark:text-emerald-400">{funding}</strong>
-        </div>
+        <dl className="grid gap-1 rounded-lg bg-emerald-50 px-3 py-2 text-xs dark:bg-emerald-950/20">
+          <div className="flex flex-wrap items-center justify-between gap-2"><dt>Đã phân bổ theo đầu việc</dt><dd className="font-bold tabular-nums text-emerald-700 dark:text-emerald-400">{funding}</dd></div>
+          {total && tasks.length > 0 && <div className="flex flex-wrap items-center justify-between gap-2"><dt>Tổng đã chuẩn bị (gồm quỹ chung)</dt><dd className="font-bold tabular-nums text-emerald-700 dark:text-emerald-400">{total}</dd></div>}
+        </dl>
       </div>}
     </section>
   );

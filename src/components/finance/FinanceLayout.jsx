@@ -3,6 +3,7 @@ import MonthPicker from "../common/MonthPicker";
 import YearPicker from "../common/YearPicker";
 import { button, primary } from "./ui";
 import BrandMark from "../common/BrandMark";
+import HeaderActions from "./HeaderActions";
 
 const NAV = [
   ["overview", "Tổng quan", "Bức tranh tài chính tổng thể", "▥"],
@@ -15,7 +16,7 @@ const NAV = [
   ["settings", "Cài đặt", "Danh mục, sao lưu và kết nối", "⚙"],
 ];
 
-export default function FinanceLayout({ page, onNavigate, month, onMonthChange, dark, onThemeChange, summaryMode, summaryYear, onSummaryYearChange, onAdd, addLabel, onSignOut, signingOut, logoutError, user, children }) {
+export default function FinanceLayout({ page, onNavigate, month, onMonthChange, dark, onThemeChange, summaryMode, summaryYear, onSummaryYearChange, onAdd, addLabel, onSignOut, signingOut, logoutError, user, notifications, onNotificationSelect, children }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const current = useMemo(() => NAV.find((item) => item[0] === page) || NAV[0], [page]);
   const hasPeriod = ["overview", "transactions", "budget", "summary", "debts"].includes(page);
@@ -29,11 +30,10 @@ export default function FinanceLayout({ page, onNavigate, month, onMonthChange, 
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col overflow-y-auto border-r border-[#dce9df] bg-white p-5 dark:border-slate-800 dark:bg-slate-900 lg:flex">
       <div className="mb-8 flex items-center gap-3 px-2 pt-3"><BrandMark className="size-11" /><div><p className="text-xl font-extrabold text-[#285e3b] dark:text-slate-100">zWhisFlow</p><p className="text-xs text-slate-500 dark:text-slate-400">Tài chính cá nhân</p></div></div>
       {navigation}
-      <div className="mt-auto border-t border-[#dce9df] pt-5 dark:border-slate-800"><p className="truncate text-sm" title={user?.email}>{user?.email}</p><button type="button" className={`${button} mt-4 w-full`} onClick={onSignOut} disabled={signingOut}>{signingOut ? "Đang đăng xuất…" : "Đăng xuất"}</button></div>
     </aside>
     <div className="min-w-0 lg:pl-64">
       <div className="flex items-center justify-between border-b border-[#dce9df] bg-white p-4 dark:border-slate-800 dark:bg-slate-900 lg:hidden"><span className="flex items-center gap-2 font-extrabold"><BrandMark className="size-9 rounded-xl" /> zWhisFlow</span><button type="button" className={button} aria-expanded={menuOpen} aria-controls="mobile-menu" onClick={() => setMenuOpen((v) => !v)}>{menuOpen ? "✕ Đóng" : "☰ Menu"}</button></div>
-      {menuOpen && <div id="mobile-menu" className="border-b border-[#dce9df] bg-white p-4 dark:border-slate-800 dark:bg-slate-900 lg:hidden">{navigation}<button type="button" className={`${button} mt-3 w-full`} onClick={onSignOut} disabled={signingOut}>Đăng xuất</button></div>}
+      {menuOpen && <div id="mobile-menu" className="border-b border-[#dce9df] bg-white p-4 dark:border-slate-800 dark:bg-slate-900 lg:hidden">{navigation}</div>}
       <main className="mx-auto w-full min-w-0 max-w-[1600px] p-4 sm:p-6 xl:p-8">
         <header className="mb-6 flex min-w-0 flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="min-w-0"><h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{current[1]}</h1><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{current[2]}</p></div>
@@ -42,7 +42,7 @@ export default function FinanceLayout({ page, onNavigate, month, onMonthChange, 
               {showYear ? <YearPicker value={summaryYear} onChange={onSummaryYearChange} className="w-full sm:w-[270px]"/> : <MonthPicker value={month} onChange={onMonthChange} className="w-full sm:w-[420px]"/>}
             </div>}
             {hasAdd && <button type="button" className={`${primary} flex-1 whitespace-nowrap sm:flex-none`} onClick={onAdd}>{page === "social" ? "+ Ghi nhận khoản" : page === "debts" ? "+ Ghi khoản nợ" : addLabel || "+ Thêm giao dịch"}</button>}
-            <button type="button" className={`${button} !px-3`} onClick={onThemeChange} aria-label={dark ? "Bật giao diện sáng" : "Bật giao diện tối"} title={dark ? "Giao diện sáng" : "Giao diện tối"}>{dark ? "☀" : "☾"}</button>
+            <HeaderActions notifications={notifications} onNotificationSelect={onNotificationSelect} dark={dark} onThemeChange={onThemeChange} onSignOut={onSignOut} signingOut={signingOut} email={user?.email} />
           </div>
         </header>
         {logoutError && <p role="alert" className="mb-4 text-sm text-rose-600 dark:text-rose-400">{logoutError}</p>}
