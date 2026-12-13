@@ -42,10 +42,16 @@ export function monthlyAnalytics(transactions, month) {
     running += item.income - item.expense;
     return { ...item, balance: running };
   });
+  const previousRows = actualTransactions(monthRows(transactions, shiftMonth(month, -1)));
   return {
     income, expense, balance: income - expense, previousIncome: before.income,
     previousExpense: before.expense, count: current.length,
     periods, daily: accumulated, categories: categoryComposition(current),
+    previousCategories: categoryComposition(previousRows),
+    incomeSources: categoryComposition(current, "income"),
+    topExpenses: largestExpenses(current),
+    // 0 = Monday … 6 = Sunday, for laying out a calendar grid.
+    firstWeekday: (new Date(year, m - 1, 1).getDay() + 6) % 7,
   };
 }
 
@@ -64,10 +70,45 @@ export function yearlyAnalytics(transactions, year) {
   const totalExpense = rows.reduce((sum, r) => sum + r.expense, 0);
   const monthsWithActivity = rows.filter((r) => r.income + r.expense > 0);
   const largestExpenseMonth = rows.filter((r) => r.expense > 0).sort((a, b) => b.expense - a.expense)[0] || null;
+  const previous = actualTransactions(transactions).filter((tx) => tx.date.slice(0, 4) === String(year - 1));
+  const previousTotals = totals(previous);
+  const categories = categoryComposition(yearTransactions);
   return {
     rows, accumulated, totalIncome, totalExpense,
+    previousIncome: previousTotals.income, previousExpense: previousTotals.expense,
+    previousCategories: categoryComposition(previous),
+    incomeSources: categoryComposition(yearTransactions, "income"),
+    topExpenses: largestExpenses(yearTransactions),
+    categoryMonths: categoryByMonth(yearTransactions, categories.slice(0, 6).map((c) => c.id)),
     monthsWithActivity: monthsWithActivity.length, largestExpenseMonth,
     averageExpense: monthsWithActivity.length ? totalExpense / monthsWithActivity.length : 0,
-    categories: categoryComposition(yearTransactions),
+    categories,
   };
+}
+
+/** The n biggest single expenses, newest first on ties. */
+export function largestExpenses(transactions, n = 5) {
+  return actualTransactions(transactions).filter((tx) => tx.type === "expense")
+    .sort((a, b) => Number(b.amount) - Number(a.amount) || String(b.date).localeCompare(String(a.date))).slice(0, n);
+}
+
+/** Matrix of expense per category (rows) per month (12 columns) for a heatmap. */
+export function categoryByMonth(transactions, categoryIds) {
+  const rows = categoryIds.map((id) => ({ id, months: Array(12).fill(0), total: 0 }));
+  const index = new Map(rows.map((row) => [row.id, row]));
+  for (const tx of actualTransactions(transactions)) {
+    if (tx.type !== "expense") continue;
+    const row = index.get(tx.category || "other");
+    if (!row) continue;
+    const amount = Number(tx.amount);
+    row.months[Number(tx.date.slice(5, 7)) - 1] += amount;
+    row.total += amount;
+  }
+  return rows;
+}
+
+/** Percentage change, or null when there is nothing to compare against. */
+export function percentChange(current, previous) {
+  if (!(previous > 0)) return null;
+  return Math.round((current / previous - 1) * 100);
 }

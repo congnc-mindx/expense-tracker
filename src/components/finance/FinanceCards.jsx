@@ -14,11 +14,11 @@ export default function FinanceCards({ items, columns = 4, compact = false }) {
           <div className={`${compact ? "mb-2" : "mb-4"} flex items-center gap-2 sm:gap-3`}>
             <span
               aria-hidden="true"
-              className={`grid ${compact ? "size-8 text-base" : "size-10 text-xl"} shrink-0 place-items-center rounded-xl ${colors[color]}`}
+              className={`grid ${compact ? "size-8 text-base max-sm:hidden" : "size-10 text-xl"} shrink-0 place-items-center rounded-xl ${colors[color]}`}
             >
               {symbol}
             </span>
-            <h2 className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+            <h2 className={`font-semibold text-slate-500 dark:text-slate-400 ${compact ? "text-xs leading-tight sm:text-sm" : "text-sm"}`}>
               {label}
             </h2>
           </div>

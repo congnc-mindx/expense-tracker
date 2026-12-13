@@ -58,7 +58,7 @@ function DonutChart({ groups, expense, count }) {
     <div
       role="img"
       aria-label={`Biểu đồ phân bổ ${formatMoney(expense)} chi tiêu theo ${groups.length} nhóm`}
-      className="relative mx-auto grid aspect-square w-[184px] shrink-0 place-items-center rounded-full p-[17px] sm:w-[208px]"
+      className="relative mx-auto grid aspect-square w-[150px] shrink-0 place-items-center rounded-full p-[14px] sm:w-[208px] sm:p-[17px]"
       style={{ background }}
     >
       <div className="flex size-full flex-col items-center justify-center rounded-full bg-white px-2 text-center shadow-[inset_0_2px_6px_rgba(28,81,48,0.06)] dark:bg-slate-900">
@@ -76,10 +76,10 @@ function ExpenseByGroup({ rows, expense, groups, getCategoryById }) {
   const breakdown = groupBreakdown(rows, groups, getCategoryById);
   return (
     <section className={panel} aria-labelledby="overview-category-title">
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3 sm:mb-6">
         <div>
           <h2 id="overview-category-title" className="text-lg font-bold tracking-tight sm:text-xl">Chi tiêu theo nhóm</h2>
-          <p className={`mt-1 ${muted}`}>Phân bổ chi tiêu tháng này theo từng nhóm danh mục</p>
+          <p className={`mt-1 ${muted} max-sm:hidden`}>Phân bổ chi tiêu tháng này theo từng nhóm danh mục</p>
         </div>
         <span className="rounded-full bg-[#eaf5ed] px-3 py-1.5 text-xs font-bold text-[#35714b] dark:bg-slate-800 dark:text-slate-300">
           {breakdown.groups.length} nhóm có phát sinh
@@ -87,9 +87,9 @@ function ExpenseByGroup({ rows, expense, groups, getCategoryById }) {
       </div>
 
       {breakdown.groups.length ? (
-        <div className="grid min-w-0 items-center gap-7 lg:grid-cols-[220px_minmax(0,1fr)] xl:gap-9">
+        <div className="grid min-w-0 items-center gap-4 sm:gap-7 lg:grid-cols-[220px_minmax(0,1fr)] xl:gap-9">
           <DonutChart groups={breakdown.groups} expense={expense} count={breakdown.expenses.length} />
-          <div className="grid min-w-0 gap-x-8 gap-y-5 sm:grid-cols-2">
+          <div className="grid min-w-0 gap-x-8 gap-y-3.5 sm:grid-cols-2 sm:gap-y-5">
             {breakdown.groups.map((group) => {
               const percentage = expense ? (group.amount / expense) * 100 : 0;
               return (
@@ -97,18 +97,16 @@ function ExpenseByGroup({ rows, expense, groups, getCategoryById }) {
                   <div className="mb-2 flex min-w-0 items-center gap-2.5">
                     <span
                       aria-hidden="true"
-                      className="grid size-10 shrink-0 place-items-center rounded-xl text-xl font-bold"
+                      className="grid size-8 shrink-0 place-items-center rounded-lg text-base font-bold sm:size-10 sm:rounded-xl sm:text-xl"
                       style={{ color: group.visual.color, backgroundColor: group.visual.background }}
                     >
                       {group.visual.icon}
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-bold" title={group.name}>{group.name}</p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">{group.count} khoản</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{group.count} khoản · {Math.round(percentage)}%</p>
                     </div>
-                    <span className="shrink-0 text-sm font-extrabold tabular-nums" style={{ color: group.visual.color }}>
-                      {Math.round(percentage)}%
-                    </span>
+                    <span className="shrink-0 text-sm font-extrabold tabular-nums">{formatMoney(group.amount)}</span>
                   </div>
                   <div
                     role="progressbar"
@@ -123,7 +121,6 @@ function ExpenseByGroup({ rows, expense, groups, getCategoryById }) {
                       style={{ width: `${Math.min(percentage, 100)}%`, background: group.visual.color }}
                     />
                   </div>
-                  <p className="mt-1.5 text-right text-sm font-bold tabular-nums">{formatMoney(group.amount)}</p>
                 </div>
               );
             })}
@@ -156,8 +153,8 @@ function BudgetOverview({ expense, budget, uncategorized, onNavigate }) {
         </span>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-end gap-x-3 gap-y-1">
-        <p className={`text-4xl font-black tracking-tight tabular-nums sm:text-5xl ${progress.textClass}`}>
+      <div className="mt-3 flex flex-wrap items-end gap-x-3 gap-y-1 sm:mt-6">
+        <p className={`text-3xl font-black tracking-tight tabular-nums sm:text-5xl ${progress.textClass}`}>
           {hasBudget ? `${percentage}%` : "—"}
         </p>
         <span className={`pb-1 text-sm ${muted}`}>đã sử dụng</span>
@@ -205,8 +202,8 @@ function RecentTransactions({ recent, onNavigate }) {
       <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
         <h2 id="overview-recent-title" className="text-lg font-bold tracking-tight">Giao dịch gần đây</h2>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={button} onClick={() => onNavigate("expense")}>Khoản chi</button>
-          <button type="button" className={button} onClick={() => onNavigate("income")}>Khoản thu</button>
+          <button type="button" className={`${button} max-sm:!min-h-9 max-sm:!px-3 max-sm:!text-xs`} onClick={() => onNavigate("expense")}>Khoản chi</button>
+          <button type="button" className={`${button} max-sm:!min-h-9 max-sm:!px-3 max-sm:!text-xs`} onClick={() => onNavigate("income")}>Khoản thu</button>
         </div>
       </div>
       <TransactionList rows={recent} onSocialNavigate={() => onNavigate("social")} />
@@ -224,7 +221,7 @@ export default function OverviewPage({ rows, allTransactions, month, onMonthChan
   const uncategorized = rows.filter((tx) => tx.type === "expense" && isActual(tx) && tx.category === "other_expense").length;
 
   return (
-    <div className="grid min-w-0 gap-5 sm:gap-6">
+    <div className="grid min-w-0 gap-3 sm:gap-6">
       <FinanceCards compact items={[
         { label: "Thu đã nhận", value: income, color: "green", symbol: "↙" },
         { label: "Tổng chi", value: expense, color: "red", symbol: "↗" },
@@ -237,7 +234,7 @@ export default function OverviewPage({ rows, allTransactions, month, onMonthChan
       <ExpenseByGroup rows={rows} expense={expense} groups={groups} getCategoryById={getCategoryById} />
 
       {/* Large screens: budget 40% on the left, recent transactions 60% on the right. */}
-      <div className="grid min-w-0 items-stretch gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-6">
+      <div className="grid min-w-0 items-stretch gap-3 sm:gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-6">
         <BudgetOverview expense={expense} budget={budget} uncategorized={uncategorized} onNavigate={onNavigate} />
         <RecentTransactions recent={recent} onNavigate={onNavigate} />
       </div>

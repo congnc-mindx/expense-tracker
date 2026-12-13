@@ -37,7 +37,7 @@ export default function AnnualCashflowChart({
             Biểu đồ Thu – Chi năm {year}
           </h2>
           <p className={`mt-1 ${muted}`}>
-            Chọn một tháng trên biểu đồ để xem chi tiết tháng đó.
+            <span className="max-sm:hidden">Chọn một tháng trên biểu đồ để xem chi tiết tháng đó.</span>
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-[#f3f8f4] px-3 py-2 text-xs font-bold dark:bg-slate-800 sm:text-sm">
@@ -58,33 +58,33 @@ export default function AnnualCashflowChart({
         </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-3 border-b border-[#e2eee5] pb-4 dark:border-slate-800 sm:flex sm:flex-wrap sm:gap-8">
+      <div className="mt-4 grid grid-cols-3 gap-2 border-b border-[#e2eee5] pb-3 dark:border-slate-800 sm:mt-5 sm:flex sm:flex-wrap sm:gap-8 sm:pb-4">
         <div>
           <p className={`text-xs ${muted}`}>Tổng thu năm</p>
-          <p className="mt-1 text-sm font-extrabold tabular-nums text-[#378355] dark:text-emerald-400 sm:text-base">
+          <p className="mt-1 text-xs font-extrabold tabular-nums text-[#378355] dark:text-emerald-400 sm:text-base">
             {formatMoney(income)}
           </p>
         </div>
         <div>
           <p className={`text-xs ${muted}`}>Tổng chi năm</p>
-          <p className="mt-1 text-sm font-extrabold tabular-nums text-[#dc6857] dark:text-rose-400 sm:text-base">
+          <p className="mt-1 text-xs font-extrabold tabular-nums text-[#dc6857] dark:text-rose-400 sm:text-base">
             {formatMoney(expense)}
           </p>
         </div>
-        <div className="col-span-2">
+        <div>
           <p className={`text-xs ${muted}`}>Chênh lệch năm</p>
           <p
-            className={`mt-1 text-sm font-extrabold tabular-nums sm:text-base ${balance < 0 ? "text-rose-600 dark:text-rose-400" : "text-[#378355] dark:text-emerald-400"}`}
+            className={`mt-1 text-xs font-extrabold tabular-nums sm:text-base ${balance < 0 ? "text-rose-600 dark:text-rose-400" : "text-[#378355] dark:text-emerald-400"}`}
           >
             {formatMoney(balance)}
           </p>
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-[42px_minmax(0,1fr)] gap-2 sm:grid-cols-[56px_minmax(0,1fr)] sm:gap-3">
+      <div className="mt-4 grid grid-cols-[34px_minmax(0,1fr)] sm:mt-6 gap-2 sm:grid-cols-[56px_minmax(0,1fr)] sm:gap-3">
         <div
           aria-hidden="true"
-          className="flex h-52 flex-col justify-between pb-0 text-right text-[10px] font-medium tabular-nums text-slate-400 dark:text-slate-500 sm:h-60 sm:text-xs"
+          className="flex h-40 flex-col justify-between pb-0 text-right text-[10px] font-medium tabular-nums text-slate-400 dark:text-slate-500 sm:h-60 sm:text-xs"
         >
           <span>{axisNumber(scale)}</span>
           <span>{axisNumber(scale * 0.75)}</span>
@@ -93,7 +93,7 @@ export default function AnnualCashflowChart({
           <span>0</span>
         </div>
         <div className="min-w-0">
-          <div className="relative h-52 sm:h-60">
+          <div className="relative h-40 sm:h-60">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 flex flex-col justify-between"

@@ -220,7 +220,7 @@ function FinanceApp({ user, onSignOut, signingOut, logoutError }) {
           mindx={mindx} uid={user.uid} incomeCategoryId={categoryConfig.income.find((c) => c.id === "mindx")?.id || categoryConfig.income.find((c) => !c.locked)?.id || "mindx"} transactions={transactions}
           onCreateRecurring={(type) => setModal({ type, recurring: true })} onRecurringPayment={markRecurringPaid} onEdit={(transaction) => setModal({ type: transaction.type, transaction })} onDelete={deleteTransaction} onSocialNavigate={() => navigate("social")} />}
         {page === "budget" && <BudgetPage key={month} budget={budget} sourceMonth={resolvedBudget.sourceMonth} inherited={resolvedBudget.inherited} rows={rows} onSave={saveBudget} />}
-        {page === "summary" && <SummaryPage transactions={combinedTransactions} userId={user.uid} month={month} mode={summaryMode} onModeChange={setSummaryMode} year={summaryYear} goalAddSignal={goalAddSignal} />}
+        {page === "summary" && <SummaryPage transactions={combinedTransactions} userId={user.uid} month={month} budget={budget} today={today} mode={summaryMode} onModeChange={setSummaryMode} year={summaryYear} goalAddSignal={goalAddSignal} />}
       </>}
     {modal && !busy && !readError && <TransactionModal defaultType={modal.type} transaction={modal.transaction}
       recurringDefault={Boolean(modal.recurring)} onSave={saveTransaction}

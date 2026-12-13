@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import useYearPlan from "../hooks/useYearPlan";
 import { buildYearSummary } from "../utils/yearSummary";
 import { goalProgressForYear } from "../utils/yearGoals";
-import { formatMoney } from "../utils/money.js";
+import { formatMoney, shortMoney } from "../utils/money.js";
 import FinanceCards from "../components/finance/FinanceCards";
 import YearGoalsDialog from "../components/finance/YearGoalsDialog";
 import { button } from "../components/finance/ui";
 import { useCategories } from "../context/CategoryContext";
 import { yearlyAnalytics } from "../utils/summaryAnalytics";
-import { IncomeExpenseBars, CumulativeChart, CategoryVisual, InsightStrip } from "../components/analytics/FinanceVisuals";
+import { CategoryVisual } from "../components/analytics/FinanceVisuals";
+import { CashflowCard, CategoryHeatmap, IncomeSources, PeriodHero, TopExpenses } from "../components/analytics/SummaryVisuals";
 
 function YearContent({ transactions, userId, year, view, goalAddSignal = 0 }) {
   const { plan, error, loading, saveGoals } = useYearPlan(userId, year);
@@ -26,15 +27,11 @@ function YearContent({ transactions, userId, year, view, goalAddSignal = 0 }) {
   const progress = goalProgressForYear(summary.rows);
   const analytics = yearlyAnalytics(transactions, year);
   const { getCategoryById } = useCategories();
-  const cards = [
-    { label: "Thực thu", value: summary.income, color: "green" },
-    { label: "Thực chi", value: summary.expense, color: "red" },
-    { label: "Chênh lệch thu – chi", value: summary.balance, color: summary.balance < 0 ? "red" : "green" },
-    { label: "Tỷ lệ chi / thu", value: summary.income > 0 ? `${Math.round(summary.expense / summary.income * 100)}%` : "Chưa có thu nhập", color: "amber" },
-  ];
+  const bestIncome = analytics.rows.filter((r) => r.income > 0).sort((a, b) => b.income - a.income)[0] || null;
+  const positiveMonths = analytics.rows.filter((r) => (r.income || r.expense) && r.income >= r.expense).length;
 
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-3 sm:gap-5">
       {error && (
         <p role="alert" className="m-0 rounded-xl bg-red-50 p-4 text-sm text-red-700 dark:bg-rose-950 dark:text-rose-400">
           {error}
@@ -42,24 +39,25 @@ function YearContent({ transactions, userId, year, view, goalAddSignal = 0 }) {
       )}
       {loading && <p className="text-sm text-slate-500">Đang tải kế hoạch năm từ Firebase…</p>}
       {view !== "table" && <>
-        <FinanceCards compact items={cards} columns={4} />
-        <InsightStrip items={[
-          { label: "Chi tiêu trung bình mỗi tháng có phát sinh", value: formatMoney(analytics.averageExpense), note: `Tính trên ${analytics.monthsWithActivity} tháng có thu hoặc chi` },
-          { label: "Tháng chi tiêu cao nhất", value: analytics.largestExpenseMonth ? `Tháng ${analytics.largestExpenseMonth.month}` : "Chưa có", note: analytics.largestExpenseMonth ? formatMoney(analytics.largestExpenseMonth.expense) : "" },
-          { label: "Tháng có thu nhập cao nhất", value: analytics.rows.some((r) => r.income > 0) ? `Tháng ${analytics.rows.reduce((best, row) => row.income > best.income ? row : best, analytics.rows[0]).month}` : "Chưa có", note: analytics.rows.some((r) => r.income > 0) ? formatMoney(Math.max(...analytics.rows.map((r) => r.income))) : "" },
-        ]} />
-        <div className="grid min-w-0 items-stretch gap-5 xl:grid-cols-2">
-          <IncomeExpenseBars title={`Thu – chi 12 tháng năm ${year}`} subtitle="So sánh quy mô thu nhập và chi tiêu từng tháng" rows={analytics.rows} />
-          <CategoryVisual title="Các danh mục chi lớn trong năm" categories={analytics.categories} getCategoryById={getCategoryById} />
+        <PeriodHero income={summary.income} expense={summary.expense}
+          previousIncome={analytics.previousIncome} previousExpense={analytics.previousExpense} compareLabel={`so với ${year - 1}`}
+          extra={[
+            { label: "Chi TB/tháng có phát sinh", value: formatMoney(Math.round(analytics.averageExpense / 1000) * 1000) },
+            { label: "Tháng chi cao nhất", value: analytics.largestExpenseMonth ? `T${analytics.largestExpenseMonth.month} · ${shortMoney(analytics.largestExpenseMonth.expense)}` : "—" },
+            { label: "Tháng thu cao nhất", value: bestIncome ? `T${bestIncome.month} · ${shortMoney(bestIncome.income)}` : "—" },
+            { label: "Tháng dư dương", value: `${positiveMonths}/${analytics.monthsWithActivity || 0} tháng` },
+          ]} />
+        <CashflowCard title={`Dòng tiền 12 tháng năm ${year}`} rows={analytics.rows.map((r) => ({ ...r, title: `Tháng ${r.month}` }))}
+          accumulated={analytics.accumulated.map((r) => ({ ...r, title: `Tháng ${r.month}` }))} />
+        <CategoryHeatmap rows={analytics.categoryMonths} getCategoryById={getCategoryById} />
+        <div className="grid min-w-0 items-start gap-3 sm:gap-5 xl:grid-cols-2">
+          <CategoryVisual title="Danh mục chi trong năm" categories={analytics.categories} previous={analytics.previousCategories} getCategoryById={getCategoryById} />
+          <div className="grid min-w-0 gap-3 sm:gap-5">
+            <TopExpenses items={analytics.topExpenses} getCategoryById={getCategoryById} title="Khoản chi lớn nhất năm" />
+            <IncomeSources items={analytics.incomeSources} getCategoryById={getCategoryById} />
+          </div>
         </div>
-        <CumulativeChart title="Chênh lệch thu – chi lũy kế theo tháng" rows={analytics.accumulated} />
-        <p className="m-0 text-sm text-slate-600 dark:text-slate-400">
-          Chênh lệch thu − chi:{" "}
-          <strong className={summary.balance < 0 ? "text-red-700 dark:text-rose-400" : "text-green-700 dark:text-emerald-400"}>
-            {formatMoney(summary.balance)}
-          </strong>
-          . Số liệu năm chỉ bao gồm thu và chi thực tế đã phát sinh.
-        </p>
+        <p className="m-0 text-xs text-slate-500 dark:text-slate-400">Số liệu năm chỉ bao gồm thu và chi thực tế đã phát sinh.</p>
       </>}
       {view === "table" && <>
         <FinanceCards compact columns={4} items={[
@@ -68,7 +66,25 @@ function YearContent({ transactions, userId, year, view, goalAddSignal = 0 }) {
           { label: "Tiến độ thu nhập", value: progress.incomeProgress, color: "blue" },
           { label: "Tiến độ tiết kiệm", value: progress.savingsProgress, color: "amber" },
         ]} />
-        <div className="max-w-full min-w-0 overflow-x-auto rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+        {/* Phones: one compact card per month instead of a 9-column table. */}
+        <div className="grid gap-2 sm:hidden">
+          {summary.rows.map((row) => (
+            <button key={row.month} type="button" onClick={() => setEditingMonth(row.month)} disabled={loading || Boolean(error)}
+              aria-label={`Sửa mục tiêu tháng ${row.month}`}
+              className={`grid gap-2 rounded-2xl border border-[#dce9df] bg-white p-3 text-left transition active:bg-emerald-50 dark:border-slate-800 dark:bg-slate-900 ${row.future ? "opacity-60" : ""}`}>
+              <span className="flex items-center justify-between gap-2">
+                <span className="text-sm font-extrabold">Tháng {row.month}</span>
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${row.reached ? "bg-green-100 text-green-800 dark:bg-emerald-950 dark:text-emerald-300" : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"}`}>{row.status}</span>
+              </span>
+              <span className="grid grid-cols-3 gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                <span>Thu / dự tính<strong className="block text-xs tabular-nums text-slate-800 dark:text-slate-100">{row.future ? "—" : shortMoney(row.income)} / {row.target === null ? "—" : shortMoney(row.target)}</strong></span>
+                <span>Chi tiêu<strong className="block text-xs tabular-nums text-slate-800 dark:text-slate-100">{row.future ? "—" : shortMoney(row.expense)}</strong></span>
+                <span>Tiết kiệm / MT<strong className="block text-xs tabular-nums text-slate-800 dark:text-slate-100">{row.future ? "—" : shortMoney(row.savings)} / {row.savingsTarget === null ? "—" : shortMoney(row.savingsTarget)}</strong></span>
+              </span>
+            </button>
+          ))}
+        </div>
+        <div className="max-w-full min-w-0 overflow-x-auto rounded-2xl border border-slate-200 bg-white max-sm:hidden dark:border-slate-800 dark:bg-slate-900">
           <table className="w-full min-w-[900px] border-collapse text-sm tabular-nums">
             <caption className="p-4 text-left font-bold text-slate-800 dark:text-slate-200">
               Mục tiêu 12 tháng · Đơn vị: đồng

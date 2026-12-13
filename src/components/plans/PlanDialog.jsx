@@ -97,6 +97,12 @@ export default function PlanDialog({ plan, horizon: defaultHorizon = "short", on
     } finally { setSaving(false); }
   }
 
+  const titleField = (
+          <label className="grid min-w-0 content-start gap-1.5 text-sm font-semibold">Tên kế hoạch
+            <input className={input} required maxLength={120} autoFocus={!plan} value={draft.title}
+              onChange={(event) => change("title", event.target.value)} placeholder={usesTasks ? "VD: Chuẩn bị đám cưới" : "VD: Quà Tết"} />
+          </label>
+  );
   const groupField = (
             <div className="grid min-w-0 content-start gap-1.5">
               <span className="text-sm font-semibold">Nhóm</span>
@@ -129,12 +135,9 @@ export default function PlanDialog({ plan, horizon: defaultHorizon = "short", on
           which previously froze the popup and let the content run under the footer. */}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <fieldset disabled={saving} className="grid min-w-0 gap-4 px-5 py-4 sm:px-6">
-          <label className="grid min-w-0 gap-1.5 text-sm font-semibold">Tên kế hoạch
-            <input className={input} required maxLength={120} autoFocus={!plan} value={draft.title}
-              onChange={(event) => change("title", event.target.value)} placeholder="VD: Chuẩn bị đám cưới" />
-          </label>
 
           {usesTasks ? <>
+          {titleField}
           <div className="grid min-w-0 grid-cols-2 gap-3 sm:gap-4">{groupField}{dateField}</div>
           <PlanTaskEditor tasks={draft.tasks} newTask={newTask} onNewTaskChange={setNewTask}
             newAmount={newAmount} onNewAmountChange={(value) => setNewAmount(sanitizeThousandsInput(value))}
@@ -143,15 +146,16 @@ export default function PlanDialog({ plan, horizon: defaultHorizon = "short", on
             total={Number.isSafeInteger(tasksTotal) ? formatMoney(tasksTotal) : "Chưa hợp lệ"}
             preparedTotal={Number.isSafeInteger(funding.prepared) ? formatMoney(funding.prepared) : "Chưa hợp lệ"} />
           </> : <>
+          {/* Short-term: two rows only — name | group, amount | date. */}
+          <div className="grid min-w-0 grid-cols-2 gap-3 sm:gap-4">{titleField}{groupField}</div>
           <div className="grid min-w-0 grid-cols-2 gap-3 sm:gap-4">
-            {groupField}
             <label className="grid min-w-0 content-start gap-1.5 text-sm font-semibold"><span>Số tiền cần <span className="font-normal text-slate-500 dark:text-slate-400">(nghìn đồng)</span></span>
               <input className={input} required inputMode="decimal" placeholder="0" value={targetText}
                 onChange={(event) => setTargetText(sanitizeThousandsInput(event.target.value))} />
               <MoneyEquivalent value={targetText} allowZero={false} />
             </label>
+            {dateField}
           </div>
-          <div className="grid min-w-0 gap-3 sm:grid-cols-2 sm:gap-4">{dateField}</div>
           </>}
 
           {plan && legacySaved && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
