@@ -36,22 +36,19 @@ export default function PlanDetailsDialog({ plan, busy, onClose, onEdit, onToggl
         </div>
         <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-extrabold">Các đầu việc · {tasks.done}/{tasks.total}</h3>
-          <span className={`text-xs ${muted}`}>Chi phí dự kiến: {formatMoney(funding.estimated)}</span>
+          <span className={`text-xs ${muted}`}>Tổng chi phí: {formatMoney(funding.estimated)}</span>
         </div>
         <div className="mt-3 overflow-hidden rounded-xl border border-[#e1ebe4] dark:border-slate-700">
-          {plan.tasks?.length ? plan.tasks.map((task) => <div key={task.id} className="grid min-w-0 items-center gap-2 border-b border-[#edf2ee] p-3 last:border-0 dark:border-slate-800 sm:grid-cols-[minmax(0,1fr)_minmax(0,120px)_minmax(0,120px)] sm:gap-4">
-            <label className="flex min-h-9 min-w-0 cursor-pointer items-center gap-2.5 text-sm font-semibold">
+          {plan.tasks?.length ? plan.tasks.map((task) => <div key={task.id} className="flex min-w-0 items-center gap-3 border-b border-[#edf2ee] px-3 py-1.5 last:border-0 dark:border-slate-800">
+            <label className="flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-sm font-semibold">
               <input type="checkbox" className="size-[18px] shrink-0 accent-emerald-600" checked={Boolean(task.done)} disabled={busy || completed} onChange={(event) => onToggleTask(plan,task.id,event.target.checked)}/>
               <span className={`min-w-0 break-words ${task.done ? "text-slate-400 line-through" : ""}`}>{task.title}</span>
             </label>
-            <div className="grid grid-cols-2 gap-3 pl-7 sm:contents">
-              <div><p className="text-[11px] font-semibold text-slate-500">Dự kiến</p><p className="mt-0.5 text-sm font-bold tabular-nums">{formatMoney(Number(task.estimatedAmount) || 0)}</p></div>
-              <div><p className="text-[11px] font-semibold text-slate-500">Đã chuẩn bị</p><p className="mt-0.5 text-sm font-bold tabular-nums text-emerald-700 dark:text-emerald-400">{formatMoney(Number(task.preparedAmount) || 0)}</p></div>
-            </div>
+            <span className={`shrink-0 text-sm font-bold tabular-nums ${task.done ? "text-emerald-700 dark:text-emerald-400" : ""}`}>{formatMoney(Number(task.estimatedAmount) || 0)}</span>
           </div>) : <p className={`p-4 text-sm ${muted}`}>Chưa có đầu việc. Bạn có thể thêm trong phần Sửa kế hoạch.</p>}
         </div>
         {completed && plan.tasks?.length > 0 && <p className={`mt-2 text-xs ${muted}`}>Kế hoạch đã hoàn thành nên checklist bị khóa. Chọn “Mở lại” để tiếp tục chỉnh.</p>}
-        <p className={`mt-3 text-xs ${muted}`}>Tiền chuẩn bị chung (chưa gán việc): {formatMoney(funding.unallocated)} · Gán theo đầu việc: {formatMoney(funding.allocated)}</p>
+        {plan.tasks?.length > 0 && <p className={`mt-3 text-xs ${muted}`}>Tick một đầu việc để tính chi phí của nó vào “Đã chuẩn bị”.{funding.unallocated > 0 ? ` Có ${formatMoney(funding.unallocated)} nhập tay từ phiên bản cũ.` : ""}</p>}
         <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#e1ebe4] pt-4 text-sm dark:border-slate-700">
           <button type="button" disabled={busy} className="font-semibold text-emerald-700 hover:underline disabled:opacity-50 dark:text-emerald-400" onClick={() => onMoveHorizon(plan)}>
             ⇄ Chuyển sang {horizon === "long" ? "ngắn hạn" : "dài hạn"}</button>

@@ -17,14 +17,14 @@ test("Kế hoạch cũ không có trường tiền trong checklist vẫn mở v�
   assert.equal(planProgress(original).prepared, 5_000_000);
 });
 
-test("Mỗi đầu việc có tiền dự kiến và tiền chuẩn bị, không cộng khi chỉ tích hoàn thành", () => {
+test("Tick đầu việc thì chi phí của nó được tính vào đã chuẩn bị (dữ liệu cũ vẫn giữ)", () => {
   const plans = { ...original, tasks: [
     { id: "one", title: "Ảnh cưới", done: false, estimatedAmount: 12_000_000, preparedAmount: 2_000_000 },
     { id: "two", title: "Váy cưới", done: true, estimatedAmount: 15_000_000, preparedAmount: 3_000_000 },
   ] };
-  assert.deepEqual(planFunding(plans), { allocated: 5_000_000, unallocated: 5_000_000, prepared: 10_000_000, estimated: 27_000_000 });
-  assert.equal(planProgress(plans).percentage, 5);
-  assert.equal(planFunding({ ...plans, tasks: plans.tasks.map((task) => ({ ...task, done: true })) }).prepared, 10_000_000);
+  assert.equal(planProgress(plans).percentage, 11);
+  assert.deepEqual(planFunding(plans), { allocated: 17_000_000, unallocated: 5_000_000, prepared: 22_000_000, estimated: 27_000_000 });
+  assert.equal(planFunding({ ...plans, tasks: plans.tasks.map((task) => ({ ...task, done: true })) }).prepared, 32_000_000);
   assert.deepEqual(validatePlan(plans).tasks.map((task) => task.preparedAmount), [2_000_000, 3_000_000]);
 });
 

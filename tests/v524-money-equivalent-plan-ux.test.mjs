@@ -55,8 +55,8 @@ test("Popup kế hoạch chia rõ thông tin cơ bản, checklist mở rộng v�
 
 test("Tạo và sửa kế hoạch giữ nguyên số tiền VND trong dữ liệu Firestore", () => {
   const dialog = source("plans/PlanDialog.jsx");
-  assert.match(dialog, /const targetAmount = parseThousandsToVnd\(targetText\)/);
-  assert.match(dialog, /const savedAmount = amountOf\(preparedText\)/);
+  assert.match(dialog, /const typedTarget = parseThousandsToVnd\(targetText\)/);
+  assert.match(dialog, /const targetAmount = autoTarget \? tasksTotal : typedTarget/);
   assert.match(dialog, /await onSave\(clean, plan\?\.id\)/);
   assert.match(dialog, /\.\.\.rowAmounts/);
 });

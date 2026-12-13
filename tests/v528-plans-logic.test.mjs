@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { filteredPlans, planDocument, planSchedule, planStatus, planSummary, planWarnings } from "../src/utils/plans.js";
+import { filteredPlans, planDocument, planFunding, planProgress, planSchedule, planStatus, planSummary, planTasksTotal } from "../src/utils/plans.js";
 
 const base = { title: "Mua xe", category: "shopping", targetAmount: 12_000_000, savedAmount: 3_000_000, targetDate: "2027-06-13", tasks: [] };
 
@@ -38,8 +38,10 @@ test("Thống kê chỉ cộng kế hoạch đang thực hiện", () => {
   assert.deepEqual([s.activeCount, s.completedCount, s.target, s.prepared, s.remaining], [1, 1, 12_000_000, 3_000_000, 9_000_000]);
 });
 
-test("Cảnh báo khi chi phí đầu việc vượt mục tiêu", () => {
-  const warnings = planWarnings({ targetAmount: 5_000_000, tasks: [{ estimatedAmount: 4_000_000, preparedAmount: 0 }, { estimatedAmount: 3_000_000, preparedAmount: 3_500_000 }] });
-  assert.deepEqual(warnings.map((w) => w.id), ["estimate", "task"]);
-  assert.equal(warnings[0].estimated, 7_000_000);
+test("Mục tiêu = tổng chi phí đầu việc; tick đầu việc nào thì cộng vào đã chuẩn bị", () => {
+  const tasks = [{ id: "a", title: "Nhẫn", done: true, estimatedAmount: 15_000_000 }, { id: "b", title: "Váy", done: false, estimatedAmount: 5_000_000 }];
+  assert.equal(planTasksTotal(tasks), 20_000_000);
+  assert.equal(planFunding({ tasks }).prepared, 15_000_000);
+  assert.equal(planProgress({ targetAmount: 20_000_000, tasks }).percentage, 75);
+  assert.equal(planProgress({ targetAmount: 20_000_000, tasks, status: "completed" }).prepared, 20_000_000);
 });

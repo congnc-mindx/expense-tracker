@@ -52,7 +52,7 @@ function PlanCard({ plan, busy, onView, onEdit, onToggleCompleted, onToggleTask 
       {plan.tasks.slice(0, 3).map((task) => <label key={task.id} className="flex min-h-9 min-w-0 cursor-pointer items-center gap-2.5 rounded-lg text-sm">
         <input type="checkbox" checked={Boolean(task.done)} disabled={busy || completed} onChange={(event) => onToggleTask(plan, task.id, event.target.checked)} className="size-[18px] shrink-0 accent-emerald-600" />
         <span className={`min-w-0 flex-1 truncate ${task.done ? "text-slate-400 line-through" : ""}`}>{task.title}</span>
-        {Number(task.estimatedAmount) > 0 && <span className="shrink-0 text-xs tabular-nums text-slate-500 dark:text-slate-400">{formatMoney(Number(task.preparedAmount) || 0)} / {formatMoney(Number(task.estimatedAmount))}</span>}
+        {Number(task.estimatedAmount) > 0 && <span className={`shrink-0 text-xs tabular-nums ${task.done ? "font-semibold text-emerald-700 dark:text-emerald-400" : "text-slate-500 dark:text-slate-400"}`}>{formatMoney(Number(task.estimatedAmount))}</span>}
       </label>)}
       {plan.tasks.length > 3 && <button type="button" className="text-left text-xs font-semibold text-emerald-700 hover:underline dark:text-emerald-400" onClick={() => onView(plan)}>+{plan.tasks.length - 3} việc khác</button>}
     </div>}
@@ -179,7 +179,7 @@ export default function PlansPage({ store, addSignal = 0 }) {
     </div>
     <div id="plan-panel" role="tabpanel" aria-labelledby={`plan-tab-${horizon}`} className="grid min-w-0 gap-3 sm:gap-5">
       <FinanceCards compact items={[
-        { label: "Đang thực hiện", value: `${summary.activeCount} kế hoạch`, color: "green", symbol: "✦", hint: `${summary.completedCount} đã hoàn thành` },
+        { label: "Kế hoạch đã hoàn thành", value: `${summary.completedCount}/${summary.activeCount + summary.completedCount}`, color: "green", symbol: "✓" },
         { label: "Cần chuẩn bị", value: summary.target, color: "blue", symbol: "◎" },
         { label: "Tổng chi phí đã chuẩn bị", value: summary.prepared, color: "green", symbol: "↗" },
         { label: "Còn thiếu", value: summary.remaining, color: "amber", symbol: "◔" },

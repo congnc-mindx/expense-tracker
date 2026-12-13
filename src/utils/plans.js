@@ -17,10 +17,20 @@ export function planCategory(category) {
 }
 
 const amount = (value) => Number.isSafeInteger(Number(value)) && Number(value) >= 0 ? Number(value) : 0;
-/** Existing savedAmount remains the unallocated fund. Task funding is additive, never inferred from checking an item. */
+/** Sum of the tasks' costs: when > 0 it IS the plan's target (the form no longer asks for it). */
+export function planTasksTotal(tasks = []) {
+  return (Array.isArray(tasks) ? tasks : []).reduce((sum, task) => sum + amount(task.estimatedAmount), 0);
+}
+
+/**
+ * Ticking a task counts its cost as prepared. `preparedAmount` / `savedAmount` only
+ * exist on older documents (the form no longer edits them) and are still honoured.
+ */
 export function planFunding(plan) {
   const tasks = Array.isArray(plan?.tasks) ? plan.tasks : [];
-  const allocated = tasks.reduce((sum, task) => sum + amount(task.preparedAmount), 0);
+  const allocated = tasks.reduce((sum, task) => sum + (task.done
+    ? Math.max(amount(task.estimatedAmount), amount(task.preparedAmount))
+    : amount(task.preparedAmount)), 0);
   const estimated = tasks.reduce((sum, task) => sum + amount(task.estimatedAmount), 0);
   const unallocated = amount(plan?.savedAmount);
   return { allocated, unallocated, prepared: allocated + unallocated, estimated };
@@ -63,7 +73,9 @@ export function validatePlan(input) {
 
 export function planProgress(plan) {
   const target = Number(plan?.targetAmount) || 0;
-  const { prepared } = planFunding(plan);
+  const funded = planFunding(plan).prepared;
+  // A plan marked completed is, by definition, fully prepared.
+  const prepared = plan?.status === "completed" ? Math.max(funded, target) : funded;
   const percentage = target > 0 ? Math.round((prepared / target) * 100) : 0;
   return { percentage, width: Math.min(100, percentage), remaining: Math.max(0, target - prepared), prepared };
 }
@@ -157,18 +169,4 @@ export function planSummary(plans) {
     if (progress.remaining === 0) sum.ready += 1;
     return sum;
   }, { activeCount: active.length, completedCount: plans.length - active.length, target: 0, prepared: 0, remaining: 0, ready: 0 });
-}
-
-/** Soft consistency warnings shown in the form; they never block saving. */
-export function planWarnings({ targetAmount, savedAmount = 0, tasks = [] }) {
-  const warnings = [];
-  const estimated = tasks.reduce((sum, task) => sum + (Number(task.estimatedAmount) || 0), 0);
-  const prepared = (Number(savedAmount) || 0) + tasks.reduce((sum, task) => sum + (Number(task.preparedAmount) || 0), 0);
-  if (Number.isSafeInteger(targetAmount) && targetAmount > 0) {
-    if (estimated > targetAmount) warnings.push({ id: "estimate", estimated, message: "Tổng chi phí dự kiến của các đầu việc lớn hơn số tiền mục tiêu." });
-    if (prepared > targetAmount) warnings.push({ id: "prepared", message: "Số tiền đã chuẩn bị đã vượt mục tiêu." });
-  }
-  const over = tasks.filter((task) => Number(task.estimatedAmount) > 0 && Number(task.preparedAmount) > Number(task.estimatedAmount));
-  if (over.length) warnings.push({ id: "task", message: `${over.length} đầu việc có số đã chuẩn bị lớn hơn chi phí dự kiến.` });
-  return warnings;
 }

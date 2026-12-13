@@ -9,7 +9,7 @@ export default function SmartSelect({
   label = "Chọn",
   disabled = false,
   className = "",
-  showIndicator = false,
+  showIndicator = true,
   accordionGroups = false,
 }) {
   const triggerRef = useRef(null);

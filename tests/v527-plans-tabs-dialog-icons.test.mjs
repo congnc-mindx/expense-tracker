@@ -37,7 +37,7 @@ test("Popup kế hoạch: vùng cuộn là div (không phải fieldset), không 
   assert.match(dialog, /<footer className="flex shrink-0/);
   assert.match(dialog, /Ngày dự kiến/);
   assert.doesNotMatch(dialog, /Tổng đã chuẩn bị/, "Tổng nằm trong khối đầu việc, không lặp ở form chính");
-  assert.match(read("src/components/plans/PlanTaskEditor.jsx"), /Tổng đã chuẩn bị \(gồm quỹ chung\)/);
+  assert.match(read("src/components/plans/PlanTaskEditor.jsx"), /Tổng mục tiêu \(tự cộng\)/);
 });
 
 test("Loại kế hoạch vẫn được lưu trong dữ liệu và giữ nguyên khi sửa", () => {
