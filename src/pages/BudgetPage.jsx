@@ -92,15 +92,15 @@ export default function BudgetPage({ budget, rows, onSave, inherited = false, so
         <button type="button" className={primary} disabled={busy || !notConfigured.length} onClick={() => setEditor({ mode: "category" })}>+ Thêm hạn mức</button>
       </div>
       {configured.length ? <div className="divide-y divide-[#e8eee9] dark:divide-slate-800">
-        {configured.map((cat) => <article key={cat.id} className="grid gap-3 py-4 first:pt-0 last:pb-0 md:grid-cols-[minmax(0,1fr)_minmax(180px,1.2fr)_auto] md:items-center md:gap-5">
+        {configured.map((cat) => <article key={cat.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2.5 py-3.5 first:pt-0 last:pb-0 md:grid-cols-[minmax(0,1fr)_minmax(180px,1.2fr)_auto] md:gap-5 md:py-4">
           <div className="flex min-w-0 items-center gap-3">
             <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-lg dark:bg-emerald-950/40">{cat.icon || "•"}</span>
             <div className="min-w-0"><h3 className="truncate text-sm font-bold" title={cat.name}>{cat.name}</h3>
               <p className="mt-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">{formatMoney(cat.spent)} / {formatMoney(cat.amount)}{cat.hidden ? " · Đã ẩn" : ""}</p></div>
           </div>
-          <BudgetProgressBar spent={cat.spent} limit={cat.amount} title={`Tiến độ ${cat.name}`} />
-          <div className="flex flex-wrap justify-end gap-2"><button type="button" className={`${button} !min-h-9 !px-3`} disabled={busy} onClick={() => setEditor({ mode: "category", categoryId: cat.id })}>Sửa</button>
-            <button type="button" className={`${button} !min-h-9 !px-3`} disabled={busy} onClick={() => clear(cat.id)}>Xóa hạn mức</button></div>
+          <div className="col-span-2 min-w-0 max-md:order-last md:col-span-1"><BudgetProgressBar spent={cat.spent} limit={cat.amount} title={`Tiến độ ${cat.name}`} /></div>
+          <div className="flex flex-nowrap justify-end gap-1.5 sm:gap-2"><button type="button" className={`${button} !min-h-9 !px-3`} disabled={busy} onClick={() => setEditor({ mode: "category", categoryId: cat.id })}>Sửa</button>
+            <button type="button" className={`${button} !min-h-9 !px-3`} disabled={busy} onClick={() => clear(cat.id)} aria-label={`Xóa hạn mức ${cat.name}`}><span className="sm:hidden">Xóa</span><span className="max-sm:hidden">Xóa hạn mức</span></button></div>
         </article>)}
       </div> : <div className="rounded-2xl border border-dashed border-[#cbded0] bg-[#f9fcfa] px-5 py-10 text-center dark:border-slate-700 dark:bg-slate-950/30">
         <p className="font-semibold">Chưa có hạn mức riêng cho danh mục</p><p className={`mt-2 ${muted}`}>Bạn có thể chỉ đặt ngân sách chung, hoặc bổ sung hạn mức cho những khoản chi cần kiểm soát.</p>

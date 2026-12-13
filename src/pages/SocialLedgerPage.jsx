@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import SmartSelect from "../components/common/SmartSelect";
+import MobileFilters from "../components/common/MobileFilters";
 import { aggregatePeople, OCCASIONS } from "../utils/social";
 import { filterSocialPeople } from "../utils/socialView";
 import { formatMoney } from "../utils/money";
@@ -49,31 +50,33 @@ export default function SocialLedgerPage({ store, addSignal = 0 }) {
   }
 
   return (
-    <div className="grid min-w-0 max-w-full gap-5 sm:gap-6">
+    <div className="grid min-w-0 max-w-full gap-3 sm:gap-6">
       {store.error && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950 dark:text-rose-300">{store.error}</p>}
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {[
           ["Số người liên hệ", String(people.length), "text-slate-800 dark:text-slate-100"],
           ["Mình đã gửi", formatMoney(sum(store.rows, "given")), "text-amber-600 dark:text-amber-400"],
           ["Họ đã gửi", formatMoney(sum(store.rows, "received")), "text-emerald-700 dark:text-emerald-400"],
         ].map(([label, value, color]) => (
-          <section key={label} className={panel}>
+          <section key={label} className={`${panel} !p-4 first:col-span-2 sm:!p-6 sm:first:col-span-1`}>
             <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{label}</p>
-            <p className={`mt-2 break-words text-2xl font-extrabold tabular-nums ${color}`}>{value}</p>
+            <p className={`mt-1 break-words text-lg font-extrabold tabular-nums sm:mt-2 sm:text-2xl ${color}`}>{value}</p>
           </section>
         ))}
       </div>
       <section className={panel}>
-        <div className="mb-4 grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_minmax(170px,1fr)_minmax(170px,1fr)] lg:items-end">
-          <label className="grid min-w-0 gap-1.5 text-sm font-semibold">Tìm người
+        <div className="mb-3 grid min-w-0 gap-2 sm:mb-4 sm:gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_minmax(170px,1fr)_minmax(170px,1fr)] lg:items-end">
+          <label className="grid min-w-0 gap-1.5 text-sm font-semibold sm:col-span-2 lg:col-span-1"><span className="sr-only sm:not-sr-only">Tìm người</span>
             <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Nhập tên người…" className={input} />
           </label>
+          <MobileFilters active={Boolean(groupFilter) + Boolean(occasionFilter)} onReset={() => { setGroupFilter(""); setOccasionFilter(""); }}>
           <label className="grid min-w-0 gap-1.5 text-sm font-semibold">Nhóm
             <SmartSelect label="Nhóm quan hệ" value={groupFilter} onChange={setGroupFilter} options={[{ value: "", label: "Tất cả nhóm" }, ...groups.map((group) => ({ value: group, label: group }))]} />
           </label>
           <label className="grid min-w-0 gap-1.5 text-sm font-semibold">Dịp
             <SmartSelect label="Dịp" value={occasionFilter} onChange={setOccasionFilter} options={[{ value: "", label: "Tất cả dịp" }, ...OCCASIONS.map((occasion) => ({ value: occasion.id, label: occasion.label }))]} />
           </label>
+          </MobileFilters>
         </div>
         <p className={`mb-4 text-sm ${muted}`}>{filtered.length} người · {visibleEntryCount} khoản phù hợp</p>
         {store.loading ? <p className={muted}>Đang tải sổ mừng từ Firebase…</p> :

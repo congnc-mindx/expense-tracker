@@ -45,3 +45,56 @@ section {
     padding-bottom: 1.25rem;
   }
 }
+
+/* ---------- Mobile polish ---------- */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+}
+body {
+  -webkit-font-smoothing: antialiased;
+  touch-action: manipulation; /* no 300ms double-tap zoom delay on buttons */
+}
+/* Horizontal chip/tab rows scroll without showing a scrollbar. */
+.zwhis-scroll-x {
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.zwhis-scroll-x::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes zwhis-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes zwhis-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.zwhis-sheet { animation: zwhis-sheet-up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.zwhis-fade { animation: zwhis-fade-in 0.2s ease-out; }
+
+/* On phones every modal form becomes a bottom sheet: easier to reach with a thumb
+   and it keeps the on-screen keyboard from covering the action buttons.
+   Unlayered rules here win over the Tailwind utility classes on each <dialog>. */
+@media (max-width: 639px) {
+  dialog[open] {
+    margin: auto 0 0 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 94dvh;
+    border-radius: 1.5rem 1.5rem 0 0;
+    border-bottom: env(safe-area-inset-bottom, 0px) solid transparent;
+    animation: zwhis-sheet-up 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  dialog[open]::backdrop {
+    animation: zwhis-fade-in 0.2s ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zwhis-sheet, .zwhis-fade, dialog[open], dialog[open]::backdrop { animation: none !important; }
+}

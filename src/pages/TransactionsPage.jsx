@@ -7,6 +7,7 @@ import { useCategories } from "../context/CategoryContext";
 import { isActual, normalize } from "../utils/finance";
 import useIncrementalList from "../components/common/useIncrementalList";
 import LoadMoreButton from "../components/common/LoadMoreButton";
+import MobileFilters from "../components/common/MobileFilters";
 
 export default function TransactionsPage({ type, rows, onEdit, onDelete, onSocialNavigate, onRecurringPayment }) {
   const { expense: EXPENSE_CATEGORIES, income: INCOME_CATEGORIES, getCategoryById } = useCategories();
@@ -40,7 +41,7 @@ export default function TransactionsPage({ type, rows, onEdit, onDelete, onSocia
     });
   const paging = useIncrementalList(filtered, [type, query, category, status], 10);
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-3 sm:gap-6">
       <FinanceCards compact columns={3}
         items={[
           {
@@ -54,9 +55,9 @@ export default function TransactionsPage({ type, rows, onEdit, onDelete, onSocia
         ]}
       />
       <section className={panel}>
-        <div className="mb-5 grid gap-3 md:grid-cols-[2fr_1fr_1fr]">
-          <label className={`grid gap-2 ${muted}`}>
-            Tìm giao dịch
+        <div className="mb-3 grid gap-2 sm:mb-5 sm:gap-3 sm:grid-cols-2 md:grid-cols-[2fr_1fr_1fr]">
+          <label className={`grid gap-2 ${muted} sm:col-span-2 md:col-span-1`}>
+            <span className="sr-only sm:not-sr-only">Tìm giao dịch</span>
             <input
               type="search"
               value={query}
@@ -65,6 +66,7 @@ export default function TransactionsPage({ type, rows, onEdit, onDelete, onSocia
               className={input}
             />
           </label>
+          <MobileFilters active={(category !== "all") + (status !== "all")} onReset={() => { setCategory("all"); setStatus("all"); }}>
           <label className={`grid gap-2 ${muted}`}>
             Danh mục
             <SmartSelect label="Danh mục" value={category} onChange={(v) => {setCategory(v);}} options={[{value:"all",label:"Tất cả danh mục"}, ...categories.filter((cat)=>!cat.hidden || all.some((tx)=>tx.category===cat.id)).map((cat)=>({value:cat.id,label:getCategoryById(cat.id).name}))]}/>
@@ -73,6 +75,7 @@ export default function TransactionsPage({ type, rows, onEdit, onDelete, onSocia
             Trạng thái
             <SmartSelect label="Trạng thái" value={status} onChange={(v)=>{setStatus(v);}} options={[{value:"all",label:"Tất cả trạng thái"},{value:"actual",label:type === "income" ? "Đã nhận" : "Đã chi"},{value:"planned",label:"Dự kiến / chưa đến ngày"}]}/>
           </label>
+          </MobileFilters>
         </div>
         <TransactionList
           rows={paging.visible}

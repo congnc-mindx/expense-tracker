@@ -46,10 +46,10 @@ function NotificationBell({ notifications, onSelect }) {
 }
 
 /** Header cluster: notifications, theme and sign-out as equal icon buttons. */
-export default function HeaderActions({ notifications = [], onNotificationSelect, dark, onThemeChange, onSignOut, signingOut, email }) {
-  return <div className="ml-auto flex items-center gap-2">
+export default function HeaderActions({ notifications = [], onNotificationSelect, dark, onThemeChange, onSignOut, signingOut, email, showSignOut = true, className = "" }) {
+  return <div className={`ml-auto flex items-center gap-2 ${className}`}>
     <NotificationBell notifications={notifications} onSelect={onNotificationSelect} />
     <button type="button" className={`${iconButton} ${dark ? tone.sun : tone.moon}`} onClick={onThemeChange} aria-label={dark ? "Bật giao diện sáng" : "Bật giao diện tối"} title={dark ? "Giao diện sáng" : "Giao diện tối"}>{dark ? <SunIcon /> : <MoonIcon />}</button>
-    <button type="button" className={`${iconButton} ${tone.logout}`} onClick={onSignOut} disabled={signingOut} aria-label="Đăng xuất" title={email ? `Đăng xuất (${email})` : "Đăng xuất"}><LogoutIcon /></button>
+    {showSignOut && <button type="button" className={`${iconButton} ${tone.logout}`} onClick={onSignOut} disabled={signingOut} aria-label="Đăng xuất" title={email ? `Đăng xuất (${email})` : "Đăng xuất"}><LogoutIcon /></button>}
   </div>;
 }

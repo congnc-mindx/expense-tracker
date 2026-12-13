@@ -1,6 +1,7 @@
 import useIncrementalList from "../common/useIncrementalList";
 import LoadMoreButton from "../common/LoadMoreButton";
 import { useEffect, useMemo, useState } from "react";
+import MobileFilters from "../common/MobileFilters";
 import SmartSelect from "../common/SmartSelect";
 import CategoryEditorDialog from "./CategoryEditorDialog";
 import GroupManagerDialog from "./GroupManagerDialog";
@@ -100,17 +101,17 @@ export default function CategoryManager({ initial, onSave, usedCategoryIds = [] 
 
   function CategoryRow({ cat }) {
     const groupName = config.groups.find((group) => group.id === cat.groupId)?.name;
-    return <div className={`flex min-w-0 flex-wrap items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-[#f4f9f5] dark:hover:bg-slate-800/40 ${cat.hidden ? "opacity-65" : ""}`}>
+    return <div className={`flex min-w-0 items-center gap-2.5 rounded-xl px-2 py-2.5 sm:flex-wrap sm:gap-3 sm:px-3 sm:py-3 transition-colors hover:bg-[#f4f9f5] dark:hover:bg-slate-800/40 ${cat.hidden ? "opacity-65" : ""}`}>
       <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#edf7f0] text-lg dark:bg-emerald-950/30">{cat.icon || "•"}</span>
-      <div className="min-w-0 flex-[1_1_130px]">
+      <div className="min-w-0 flex-1 sm:flex-[1_1_130px]">
         <p className="truncate text-sm font-bold" title={cat.name}>{cat.name}</p>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{cat.locked ? "Hệ thống tự động" : cat.hidden ? "Đang ẩn" : groupName || "Đang sử dụng"}</p>
+        <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">{cat.locked ? "Hệ thống tự động" : cat.hidden ? "Đang ẩn" : groupName || "Đang sử dụng"}</p>
       </div>
-      <div className="ml-auto flex flex-wrap justify-end gap-2">
+      <div className="ml-auto flex shrink-0 justify-end gap-1.5 sm:flex-wrap sm:gap-2">
         {cat.locked ? <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-500 dark:bg-slate-800">Được bảo vệ</span> : <>
-          <button type="button" className={`${button} !min-h-9 !px-3`} disabled={saving} onClick={() => setEditor({ id: cat.id })}>Sửa</button>
-          <button type="button" className={`${button} !min-h-9 !px-3`} disabled={saving} onClick={() => toggleCategory(cat)}>{cat.hidden ? "Hiện" : "Ẩn"}</button>
-          <button type="button" className={`${button} !min-h-9 !px-3`} disabled={saving || usedCategoryIds.includes(cat.id)}
+          <button type="button" className={`${button} !min-h-9 !px-2.5 max-sm:!text-xs sm:!px-3`} disabled={saving} onClick={() => setEditor({ id: cat.id })}>Sửa</button>
+          <button type="button" className={`${button} !min-h-9 !px-2.5 max-sm:!text-xs sm:!px-3`} disabled={saving} onClick={() => toggleCategory(cat)}>{cat.hidden ? "Hiện" : "Ẩn"}</button>
+          <button type="button" className={`${button} !min-h-9 !px-2.5 max-sm:!text-xs sm:!px-3`} disabled={saving || usedCategoryIds.includes(cat.id)}
             title={blocked(cat.id) ? "Đã sử dụng: chỉ có thể ẩn" : "Xóa danh mục chưa dùng"} onClick={() => removeCategory(cat)}>Xóa</button>
         </>}
       </div>
@@ -132,10 +133,11 @@ export default function CategoryManager({ initial, onSave, usedCategoryIds = [] 
         onClick={() => { setType(id); setGroupFilter("all"); }}>{label}</button>)}
       <span className="ml-auto text-xs font-medium text-slate-500 dark:text-slate-400">{countActive} đang hiện · {countHidden} đã ẩn</span>
     </div>
-    <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_220px_auto] lg:items-end">
-      <label className="grid min-w-0 gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">Tìm danh mục
+    <div className="mt-4 grid gap-2 sm:gap-3 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_220px_auto] lg:items-end">
+      <label className="grid min-w-0 gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400"><span className="sr-only sm:not-sr-only">Tìm danh mục</span>
         <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm tên danh mục…" className={`${input} !text-sm`}/>
       </label>
+      <MobileFilters active={(groupFilter !== "all") + Boolean(showHidden)} onReset={() => { setGroupFilter("all"); setShowHidden(false); }}>
       {type === "expense" && <div className="grid min-w-0 gap-1.5"><label className="text-xs font-semibold text-slate-500 dark:text-slate-400">Nhóm chi tiêu</label>
         <SmartSelect label="Lọc theo nhóm chi tiêu" value={groupFilter} onChange={setGroupFilter}
           options={[{ value: "all", label: "Tất cả nhóm" }, ...config.groups.map((g) => ({ value: g.id, label: g.name }))]} />
@@ -143,6 +145,7 @@ export default function CategoryManager({ initial, onSave, usedCategoryIds = [] 
       <label className="flex min-h-11 cursor-pointer items-center gap-2 whitespace-nowrap text-sm font-semibold text-slate-600 dark:text-slate-300">
         <input type="checkbox" className="size-4 accent-emerald-600" checked={showHidden} onChange={(event) => setShowHidden(event.target.checked)}/> Hiện danh mục ẩn
       </label>
+      </MobileFilters>
     </div>
     {error && <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950 dark:text-rose-300">{error}</p>}
     {message && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">{message}</p>}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { panel, input, muted } from "../components/finance/ui";
 import SmartSelect from "../components/common/SmartSelect";
+import MobileFilters from "../components/common/MobileFilters";
 import LoadMoreButton from "../components/common/LoadMoreButton";
 import useIncrementalList from "../components/common/useIncrementalList";
 import { formatMoney } from "../utils/money";
@@ -102,8 +103,8 @@ export default function DebtsPage({ store, today, month, addSignal = 0 }) {
     setForm({ debt });
   }
 
-  return <div className="grid min-w-0 gap-4 sm:gap-5">
-    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+  return <div className="grid min-w-0 gap-3 sm:gap-5">
+    <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
       <Stat title="Tôi còn nợ" value={formatMoney(summary.payable)} subtitle="Số phải trả" tone="text-amber-700 dark:text-amber-400" />
       <Stat title="Người khác nợ tôi" value={formatMoney(summary.receivable)} subtitle="Số chờ thu hồi" tone="text-emerald-700 dark:text-emerald-400" />
       <Stat title="Quá hạn" value={`${summary.overdueCount} khoản`} subtitle={formatMoney(summary.overdueAmount)} tone={summary.overdueCount ? "text-rose-600 dark:text-rose-400" : "text-slate-800 dark:text-slate-100"} />
@@ -117,10 +118,11 @@ export default function DebtsPage({ store, today, month, addSignal = 0 }) {
         <span>Phát sinh nợ tôi: <strong className="text-emerald-700 dark:text-emerald-400">{formatMoney(inMonth.createdReceivable)}</strong></span>
         <span>Đã trả / đã thu: <strong>{formatMoney(inMonth.paidInMonth + inMonth.collectedInMonth)}</strong></span>
       </div>
-      <div className="mt-2 grid min-w-0 gap-3 md:grid-cols-[minmax(0,1fr)_190px_190px]">
-        <label className="grid min-w-0 gap-1.5 text-sm font-semibold">Tìm theo người hoặc ghi chú
+      <div className="mt-2 grid min-w-0 gap-2 sm:gap-3 sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_190px_190px]">
+        <label className="grid min-w-0 gap-1.5 text-sm font-semibold"><span className="sr-only sm:not-sr-only">Tìm theo người hoặc ghi chú</span>
           <input type="search" className={input} placeholder="Tìm khoản nợ…" value={search} onChange={(event) => setSearch(event.target.value)} />
         </label>
+        <MobileFilters active={(direction !== "all") + (status !== "active")} onReset={() => { setDirection("all"); setStatus("active"); }}>
         <div className="grid min-w-0 gap-1.5 text-sm font-semibold">
           <span>Chiều khoản nợ</span>
           <SmartSelect label="Lọc chiều khoản nợ" value={direction} onChange={setDirection} options={[
@@ -136,6 +138,7 @@ export default function DebtsPage({ store, today, month, addSignal = 0 }) {
             { value: "paid", label: "Đã tất toán" }, { value: "all", label: "Tất cả trạng thái" },
           ]}/>
         </div>
+        </MobileFilters>
       </div>
       <p className={`mt-3 text-xs ${muted}`}>{filtered.length} khoản phù hợp · Nhấn vào thẻ để xem lịch sử trả nợ, sửa hoặc xóa.</p>
     </section>

@@ -30,7 +30,7 @@ export default function MonthPicker({ value, onChange, className = "" }) {
     setMode("months");
     setOpen((was) => !was);
   }
-  return <div className={`flex min-w-0 flex-wrap items-center gap-1.5 sm:flex-nowrap ${className}`}>
+  return <div className={`flex min-w-0 flex-nowrap items-center gap-1.5 ${className}`}>
     <div className="flex min-w-0 flex-1 items-center gap-1.5">
       <button type="button" aria-label="Tháng trước" disabled={value <= FIRST_MONTH} className={`${button} !min-h-11 shrink-0 !px-3`} onClick={() => onChange(shiftMonth(value, -1))}>‹</button>
       <button type="button" ref={anchorRef} aria-label="Chọn tháng và năm" aria-haspopup="dialog" aria-expanded={open} onClick={openPicker}
@@ -39,7 +39,7 @@ export default function MonthPicker({ value, onChange, className = "" }) {
       </button>
       <button type="button" aria-label="Tháng sau" disabled={value >= LAST_MONTH} className={`${button} !min-h-11 shrink-0 !px-3`} onClick={() => onChange(shiftMonth(value, 1))}>›</button>
     </div>
-    <button type="button" className={`${button} !min-h-11 flex-1 whitespace-nowrap !px-3 sm:flex-none`} disabled={today < FIRST_MONTH || today > LAST_MONTH}
+    <button type="button" className={`${button} !min-h-11 shrink-0 whitespace-nowrap !px-3`} disabled={today < FIRST_MONTH || today > LAST_MONTH}
       onClick={() => { onChange(today); setOpen(false); }}>Tháng này</button>
     <FloatingPanel anchorRef={anchorRef} open={open} onClose={() => setOpen(false)} minWidth={344} maxHeight={420} className="!rounded-2xl !p-3">
       <div role="dialog" aria-label="Chọn tháng và năm" className="grid gap-3">
