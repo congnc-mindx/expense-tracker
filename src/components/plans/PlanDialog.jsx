@@ -5,7 +5,7 @@ import SmartSelect from "../common/SmartSelect";
 import MoneyEquivalent from "../common/MoneyEquivalent";
 import PlanTaskEditor from "./PlanTaskEditor";
 import { input, button, primary, muted } from "../finance/ui";
-import { PLAN_CATEGORIES, planFunding, validatePlan } from "../../utils/plans";
+import { PLAN_CATEGORIES, planFunding, planWarnings, validatePlan } from "../../utils/plans";
 import { PLAN_HORIZONS, planHorizon } from "../../utils/planHorizon";
 import { parseThousandsToVnd, formatVndAsThousands, sanitizeThousandsInput } from "../../utils/moneyInput";
 import { formatMoney } from "../../utils/money";
@@ -44,6 +44,9 @@ export default function PlanDialog({ plan, horizon: defaultHorizon = "short", on
   }));
   const amountsValid = Number.isSafeInteger(savedAmount) && rowAmounts.every((task) => Number.isSafeInteger(task.estimatedAmount) && Number.isSafeInteger(task.preparedAmount));
   const funding = amountsValid ? planFunding({ savedAmount, tasks: rowAmounts }) : { prepared: NaN, estimated: NaN };
+
+  const warnings = amountsValid ? planWarnings({ targetAmount, savedAmount, tasks: rowAmounts }) : [];
+  const estimateWarning = warnings.find((item) => item.id === "estimate");
 
   const horizonLabel = PLAN_HORIZONS.find((item) => item.value === draft.horizon)?.label.toLowerCase() || "";
   const totalPrepared = Number.isSafeInteger(funding.prepared) ? formatMoney(funding.prepared) : "Chưa hợp lệ";
@@ -121,7 +124,7 @@ export default function PlanDialog({ plan, horizon: defaultHorizon = "short", on
                 onChange={(event) => setTargetText(sanitizeThousandsInput(event.target.value))} />
               <MoneyEquivalent value={targetText} allowZero={false} />
             </label>
-            <label className="grid min-w-0 content-start gap-1.5 text-sm font-semibold"><span>Đã chuẩn bị chung <span className="font-normal text-slate-500 dark:text-slate-400">(nghìn đồng)</span></span>
+            <label className="grid min-w-0 content-start gap-1.5 text-sm font-semibold"><span>Đã để dành chung <span className="font-normal text-slate-500 dark:text-slate-400">(nghìn đồng, chưa gán việc)</span></span>
               <input className={input} inputMode="decimal" placeholder="0" value={preparedText}
                 onChange={(event) => setPreparedText(sanitizeThousandsInput(event.target.value))} />
               <MoneyEquivalent value={preparedText} />
@@ -133,6 +136,12 @@ export default function PlanDialog({ plan, horizon: defaultHorizon = "short", on
             onRemoveTask={(id) => change("tasks", draft.tasks.filter((task) => task.id !== id))}
             funding={Number.isSafeInteger(funding.prepared - savedAmount) ? formatMoney(funding.prepared - savedAmount) : "Chưa hợp lệ"}
             total={totalPrepared} />
+
+          {warnings.length > 0 && <div role="status" className="grid gap-1.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+            {warnings.map((item) => <p key={item.id}>⚠ {item.message}</p>)}
+            {estimateWarning && <button type="button" className="justify-self-start font-bold underline underline-offset-2"
+              onClick={() => setTargetText(formatVndAsThousands(estimateWarning.estimated))}>Dùng tổng dự kiến {formatMoney(estimateWarning.estimated)} làm mục tiêu</button>}
+          </div>}
 
           <label className="grid min-w-0 gap-1.5 text-sm font-semibold"><span>Ghi chú <span className="font-normal text-slate-500 dark:text-slate-400">(tùy chọn)</span></span>
             <textarea className={`${input} min-h-11 resize-y`} rows={1} maxLength={1000} value={draft.note}

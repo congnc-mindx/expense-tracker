@@ -47,7 +47,9 @@ export function validatePlan(input) {
     estimatedAmount: Number(task.estimatedAmount ?? 0),
     preparedAmount: Number(task.preparedAmount ?? 0),
   }));
-  if (cleanTasks.some((task) => !task.id || !task.title || task.title.length > 150) || new Set(cleanTasks.map((task) => task.id)).size !== cleanTasks.length)
+  const emptyIndex = cleanTasks.findIndex((task) => !task.title);
+  if (emptyIndex >= 0) throw new Error(`Checklist: đầu việc thứ ${emptyIndex + 1} chưa có tên.`);
+  if (cleanTasks.some((task) => !task.id || task.title.length > 150) || new Set(cleanTasks.map((task) => task.id)).size !== cleanTasks.length)
     throw new Error("Checklist có đầu việc không hợp lệ hoặc bị trùng mã.");
   if (cleanTasks.some((task) => !Number.isSafeInteger(task.estimatedAmount) || task.estimatedAmount < 0 || !Number.isSafeInteger(task.preparedAmount) || task.preparedAmount < 0))
     throw new Error("Chi phí đầu việc phải là số tiền không âm hợp lệ.");
@@ -79,19 +81,94 @@ export function planDeadline(plan, today = localDate()) {
   return "upcoming";
 }
 
+/** Legacy documents may lack `status`; anything not explicitly completed is active. */
+export function planStatus(plan) {
+  return plan?.status === "completed" ? "completed" : "active";
+}
+
 export function filteredPlans(plans, { filter = "active", query = "" } = {}) {
   const term = normalize(query.trim());
   return plans.filter((plan) => {
-    if (filter !== "all" && plan.status !== filter) return false;
+    if (filter !== "all" && planStatus(plan) !== filter) return false;
     const category = planCategory(plan.category).label;
     return !term || normalize(`${plan.title} ${plan.note || ""} ${category} ${(plan.tasks || []).map((task)=>task.title).join(" ")}`).includes(term);
   }).sort((a, b) => {
-    if (a.status !== b.status) return a.status === "active" ? -1 : 1;
-    if (a.status === "active") {
+    const statusA = planStatus(a);
+    const statusB = planStatus(b);
+    if (statusA !== statusB) return statusA === "active" ? -1 : 1;
+    if (statusA === "active") {
       const aDate = a.targetDate || "9999-12-31";
       const bDate = b.targetDate || "9999-12-31";
       if (aDate !== bDate) return aDate.localeCompare(bDate);
     }
-    return Number(b.updatedAt || 0) - Number(a.updatedAt || 0);
+    return Number(b.completedAt || b.updatedAt || 0) - Number(a.completedAt || a.updatedAt || 0);
   });
+}
+
+/**
+ * The single way a plan document is written to Firestore. Every write (form save,
+ * ticking a task, completing, moving horizon) goes through validation, so legacy
+ * documents are normalised once and the stored schema never drifts.
+ */
+export function planDocument(input, original = null, now = Date.now()) {
+  const merged = { ...(original || {}), ...input };
+  const clean = validatePlan({
+    ...merged,
+    category: PLAN_CATEGORIES.some((item) => item.value === merged.category) ? merged.category : "other",
+    // Freeze the inferred horizon of legacy plans, otherwise it drifts as time passes.
+    horizon: merged.horizon || planHorizon(merged),
+  });
+  const wasCompleted = planStatus(original) === "completed";
+  return {
+    ...clean,
+    createdAt: Number(original?.createdAt) || now,
+    updatedAt: now,
+    completedAt: clean.status === "completed" ? (wasCompleted && original?.completedAt ? original.completedAt : now) : null,
+  };
+}
+
+const DAY = 86_400_000;
+const dayNumber = (iso) => { const [y, m, d] = iso.split("-").map(Number); return Date.UTC(y, m - 1, d) / DAY; };
+
+/** Time left and the monthly amount still needed to reach the target on time. */
+export function planSchedule(plan, today = localDate()) {
+  const state = planDeadline(plan, today);
+  const { remaining } = planProgress(plan);
+  if (state === "completed" || state === "none") return { state, daysLeft: null, monthlyNeeded: null, remaining };
+  const daysLeft = dayNumber(plan.targetDate) - dayNumber(today);
+  const monthsLeft = Math.max(1, Math.ceil(daysLeft / 30.44));
+  const soon = state === "upcoming" && daysLeft <= 30;
+  return {
+    state: soon ? "soon" : state,
+    daysLeft,
+    monthlyNeeded: remaining > 0 && daysLeft > 0 ? Math.ceil(remaining / monthsLeft / 1000) * 1000 : null,
+    remaining,
+  };
+}
+
+/** Totals over active plans only: completed plans no longer need money. */
+export function planSummary(plans) {
+  const active = plans.filter((plan) => planStatus(plan) === "active");
+  return active.reduce((sum, plan) => {
+    const progress = planProgress(plan);
+    sum.target += Number(plan.targetAmount) || 0;
+    sum.prepared += progress.prepared;
+    sum.remaining += progress.remaining;
+    if (progress.remaining === 0) sum.ready += 1;
+    return sum;
+  }, { activeCount: active.length, completedCount: plans.length - active.length, target: 0, prepared: 0, remaining: 0, ready: 0 });
+}
+
+/** Soft consistency warnings shown in the form; they never block saving. */
+export function planWarnings({ targetAmount, savedAmount = 0, tasks = [] }) {
+  const warnings = [];
+  const estimated = tasks.reduce((sum, task) => sum + (Number(task.estimatedAmount) || 0), 0);
+  const prepared = (Number(savedAmount) || 0) + tasks.reduce((sum, task) => sum + (Number(task.preparedAmount) || 0), 0);
+  if (Number.isSafeInteger(targetAmount) && targetAmount > 0) {
+    if (estimated > targetAmount) warnings.push({ id: "estimate", estimated, message: "Tổng chi phí dự kiến của các đầu việc lớn hơn số tiền mục tiêu." });
+    if (prepared > targetAmount) warnings.push({ id: "prepared", message: "Số tiền đã chuẩn bị đã vượt mục tiêu." });
+  }
+  const over = tasks.filter((task) => Number(task.estimatedAmount) > 0 && Number(task.preparedAmount) > Number(task.estimatedAmount));
+  if (over.length) warnings.push({ id: "task", message: `${over.length} đầu việc có số đã chuẩn bị lớn hơn chi phí dự kiến.` });
+  return warnings;
 }
