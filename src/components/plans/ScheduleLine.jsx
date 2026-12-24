@@ -14,7 +14,7 @@ export default function ScheduleLine({ plan, className = "" }) {
   return <p className={`text-xs ${className}`}>
     <span className={`font-semibold ${tone}`}>{when}</span>
     <span className="text-slate-500 dark:text-slate-400"> · {dateText(plan.targetDate)}</span>
-    {schedule.monthlyNeeded && <span className="text-slate-500 dark:text-slate-400"> · cần ~<strong className="font-bold text-slate-700 dark:text-slate-200">{formatMoney(schedule.monthlyNeeded)}</strong>/tháng</span>}
+    {schedule.monthlyNeeded && schedule.daysLeft > 30 && <span className="text-slate-500 dark:text-slate-400"> · cần ~<strong className="font-bold text-slate-700 dark:text-slate-200">{formatMoney(schedule.monthlyNeeded)}</strong>/tháng</span>}
   </p>;
 }
 

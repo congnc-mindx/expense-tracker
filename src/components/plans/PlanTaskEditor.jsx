@@ -20,7 +20,7 @@ export default function PlanTaskEditor({ tasks, newTask, onNewTaskChange, newAmo
         onClick={() => setExpanded((value) => !value)}>
         <span className="min-w-0">
           <span className="block text-sm font-bold">Đầu việc <span className="text-slate-500">({tasks.length})</span></span>
-          <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">{tasks.length > 0 ? `${done}/${tasks.length} đã xong · tick để tính vào đã chuẩn bị` : "Chi phí các đầu việc sẽ tự cộng thành mục tiêu"}</span>
+          <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">{tasks.length > 0 ? `${done}/${tasks.length} đã xong` : "Tùy chọn · nếu ghi chi phí, mục tiêu sẽ tự cộng"}</span>
         </span>
         <span aria-hidden="true" className="shrink-0 text-xl font-light text-slate-500">{expanded ? "−" : "+"}</span>
       </button>
@@ -48,7 +48,7 @@ export default function PlanTaskEditor({ tasks, newTask, onNewTaskChange, newAmo
         </div>
         {newAmount.trim() && <MoneyEquivalent value={newAmount} className="text-right" />}
 
-        {tasks.length > 0 && <dl className="grid gap-1 rounded-lg bg-emerald-50 px-3 py-2 text-xs dark:bg-emerald-950/20">
+        {tasks.length > 0 && total && <dl className="grid gap-1 rounded-lg bg-emerald-50 px-3 py-2 text-xs dark:bg-emerald-950/20">
           <div className="flex items-center justify-between gap-2"><dt className="font-semibold">Tổng mục tiêu (tự cộng)</dt><dd className="text-sm font-extrabold tabular-nums">{total}</dd></div>
           <div className="flex items-center justify-between gap-2"><dt>Đã chuẩn bị (các mục đã tick)</dt><dd className="font-bold tabular-nums text-emerald-700 dark:text-emerald-400">{preparedTotal}</dd></div>
         </dl>}

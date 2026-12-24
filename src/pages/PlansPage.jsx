@@ -9,7 +9,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { panel, button, primary, muted } from "../components/finance/ui";
 import { useConfirm } from "../components/common/ConfirmProvider";
 import { formatMoney } from "../utils/money";
-import { filteredPlans, planCategory, planDocument, planProgress, planStatus, planSummary, planTasksProgress } from "../utils/plans";
+import { useToast } from "../components/common/ToastProvider";
+import { filteredPlans, planCategory, planDocument, planProgress, planSavingsPatch, planStatus, planUsesFund, planSummary, planTasksProgress } from "../utils/plans";
 import PlanDialog from "../components/plans/PlanDialog";
 import CelebrationDialog from "../components/plans/CelebrationDialog";
 import PlanDetailsDialog from "../components/plans/PlanDetailsDialog";
@@ -44,6 +45,7 @@ function PlanCard({ plan, busy, onView, onEdit, onToggleCompleted, onToggleTask 
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <ScheduleLine plan={plan} />
         {!completed && progress.remaining > 0 && <span className="text-xs font-semibold tabular-nums text-slate-600 dark:text-slate-300">Còn thiếu {formatMoney(progress.remaining)}</span>}
+        {!completed && planUsesFund(plan) && <button type="button" disabled={busy} className="min-h-9 text-xs font-bold text-emerald-700 hover:underline dark:text-emerald-400" onClick={() => onView(plan)}>+ Để dành</button>}
       </div>
     </div>
 
@@ -68,7 +70,8 @@ function PlanCard({ plan, busy, onView, onEdit, onToggleCompleted, onToggleTask 
   </article>;
 }
 
-export default function PlansPage({ store, addSignal = 0 }) {
+export default function PlansPage({ store, addSignal = 0, focusId = null, onFocused }) {
+  const toast = useToast();
   const confirm = useConfirm();
   const [filter, setFilter] = useState("active");
   const [horizon, setHorizon] = useState("short");
@@ -82,6 +85,10 @@ export default function PlansPage({ store, addSignal = 0 }) {
   useEffect(() => {
     if (addSignal !== lastSignal.current) { lastSignal.current = addSignal; setViewingId(null); setEditing(null); }
   }, [addSignal]);
+  useEffect(() => {
+    if (!focusId) return;
+    setEditing(undefined); setViewingId(focusId); onFocused?.();
+  }, [focusId, onFocused]);
   const [celebration, setCelebration] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState("");
@@ -118,6 +125,7 @@ export default function PlansPage({ store, addSignal = 0 }) {
     const doc = planDocument(next, original);
     await store.save(id || crypto.randomUUID(), doc);
     setError("");
+    toast(id ? "Đã cập nhật kế hoạch" : `Đã tạo kế hoạch: ${doc.title}`);
     reveal(doc);
   }
 
@@ -150,15 +158,28 @@ export default function PlansPage({ store, addSignal = 0 }) {
     await persist(plan, { tasks: plan.tasks.map((task) => task.id === taskId ? { ...task, done: checked } : task) }, "Chưa lưu được đầu việc.");
   }
 
+  async function changeSavings(plan, delta) {
+    let patch;
+    try { patch = planSavingsPatch(plan, delta); } catch (reason) { setError(reason.message); return false; }
+    const saved = await persist(plan, patch, "Chưa lưu được số tiền để dành.");
+    if (saved) toast(`${delta > 0 ? "Đã để dành thêm" : "Đã rút"} ${formatMoney(Math.abs(delta))}, tổng ${formatMoney(patch.savedAmount)}`);
+    return saved;
+  }
+
   async function moveHorizon(plan) {
     const next = planHorizon(plan) === "long" ? "short" : "long";
     if (await persist(plan, { horizon: next }, "Chưa chuyển được kế hoạch.")) setHorizon(next);
   }
 
   async function removePlan(plan) {
-    if (busyId || !await confirm({ title: "Xóa kế hoạch?", message: `Xóa “${plan.title}” và các đầu việc? Không thể hoàn tác.`, confirmLabel: "Xóa kế hoạch", destructive: true })) return;
+    if (busyId || !await confirm({ title: "Xóa kế hoạch?", message: `Xóa “${plan.title}” và các đầu việc?`, confirmLabel: "Xóa kế hoạch", destructive: true })) return;
     setBusyId(plan.id); setError("");
-    try { await store.remove(plan.id); setViewingId(null); }
+    const { id, ...data } = plan;
+    try {
+      await store.remove(plan.id); setViewingId(null);
+      toast(`Đã xóa kế hoạch: ${plan.title}`, { action: { label: "Hoàn tác",
+        run: () => store.save(id, data).catch(() => toast("Chưa khôi phục được kế hoạch.", { tone: "error" })) } });
+    }
     catch (reason) { setError(reason?.message || "Chưa xóa được kế hoạch."); }
     finally { setBusyId(null); }
   }
@@ -214,7 +235,7 @@ export default function PlansPage({ store, addSignal = 0 }) {
     <LoadMoreButton remaining={paging.remaining} batch={10} onClick={paging.loadMore} noun="kế hoạch" />
     <p className={`text-xs ${muted}`}>Các kế hoạch và tiền đã chuẩn bị là số liệu theo dõi riêng; chỉ giao dịch thật trong Thu nhập/Chi tiêu mới ảnh hưởng đến báo cáo tài chính.</p>
     {viewingPlan && <PlanDetailsDialog plan={viewingPlan} busy={busyId !== null} onClose={() => setViewingId(null)} onEdit={(p) => { setViewingId(null); setEditing(p); }}
-      onToggleTask={toggleTask} onToggleCompleted={toggleCompleted} onMoveHorizon={moveHorizon} onRemove={removePlan} />}
+      onToggleTask={toggleTask} onToggleCompleted={toggleCompleted} onMoveHorizon={moveHorizon} onChangeSavings={changeSavings} error={error} onRemove={removePlan} />}
     {editing !== undefined && <PlanDialog plan={editing} horizon={horizon} onSave={savePlan} onClose={() => setEditing(undefined)} />}
     {celebration && <CelebrationDialog plan={celebration} onClose={() => setCelebration(null)} />}
   </div>;

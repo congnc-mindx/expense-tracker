@@ -1,4 +1,5 @@
 import { localDate, normalize, validDate } from "./finance.js";
+import { sharePercent } from "./percent.js";
 
 export const DEBT_DIRECTIONS = Object.freeze([
   { value: "payable", label: "Tôi đang nợ" },
@@ -18,8 +19,34 @@ export function paidDebtAmount(debt) {
   return debtPayments(debt).reduce((total, payment) => total + payment.amount, 0);
 }
 
+export function debtPaidPercent(debt) {
+  return Math.min(100, sharePercent(paidDebtAmount(debt), debt.amount));
+}
+
 export function outstandingDebtAmount(debt) {
   return Math.max(0, debt.amount - paidDebtAmount(debt));
+}
+
+/** Whole days until the due date; negative = overdue, null = no due date. */
+export function debtDaysLeft(debt, today = localDate()) {
+  if (!debt.dueDate) return null;
+  return Math.round((Date.parse(`${debt.dueDate}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 86_400_000);
+}
+
+/** Open balances per person, both directions netted: "after everything, who owes whom?" */
+export function debtPeople(debts) {
+  const people = new Map();
+  for (const debt of debts) {
+    const remaining = outstandingDebtAmount(debt);
+    if (!remaining) continue;
+    const key = normalize(debt.person.trim());
+    const row = people.get(key) || { key, name: debt.person, count: 0, payable: 0, receivable: 0 };
+    row.count += 1;
+    row[debt.direction] += remaining;
+    people.set(key, row);
+  }
+  return [...people.values()].map((row) => ({ ...row, net: row.receivable - row.payable }))
+    .sort((a, b) => Math.abs(b.net) - Math.abs(a.net));
 }
 
 export function debtStatus(debt, today = localDate()) {
@@ -39,11 +66,12 @@ export function debtOverview(debts, today = localDate()) {
     if (debt.direction === "payable") summary.payable += remaining;
     else summary.receivable += remaining;
     const status = debtStatus(debt, today);
-    if (status === "overdue") { summary.overdueCount++; summary.overdueAmount += remaining; }
+    if (status === "overdue") { summary.overdueCount++; summary.overdueAmount += remaining;
+      if (debt.direction === "payable") summary.overduePayable += remaining; else summary.overdueReceivable += remaining; }
     if (status === "dueSoon") summary.dueSoonCount++;
     summary.activeCount++;
     return summary;
-  }, { payable: 0, receivable: 0, overdueCount: 0, overdueAmount: 0, dueSoonCount: 0, activeCount: 0, paidCount: 0 });
+  }, { payable: 0, receivable: 0, overdueCount: 0, overdueAmount: 0, overduePayable: 0, overdueReceivable: 0, dueSoonCount: 0, activeCount: 0, paidCount: 0 });
 }
 
 export function validateDebt(data) {
@@ -82,6 +110,7 @@ export function validateDebt(data) {
 
 export function withDebtPayment(debt, payment) {
   const clean = validateDebt(debt);
+  if (payment?.date > localDate()) throw new Error("Ngày thanh toán không hợp lệ: ngày này chưa tới.");
   if (!payment || !validText(payment.id, 150) || !amountValid(payment.amount) || !validDate(payment.date) ||
     (payment.date < clean.date || payment.date > localDate()) || typeof payment.note !== "string" || payment.note.length > 500) {
     throw new Error("Lần thanh toán không hợp lệ.");

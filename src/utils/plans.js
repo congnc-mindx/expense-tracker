@@ -1,5 +1,6 @@
 import { validDate, localDate, normalize } from "./finance.js";
 import { planHorizon } from "./planHorizon.js";
+import { sharePercent } from "./percent.js";
 
 export const PLAN_CATEGORIES = [
   { value: "home", label: "Nhà cửa", icon: "⌂" },
@@ -34,6 +35,18 @@ export function planFunding(plan) {
   const estimated = tasks.reduce((sum, task) => sum + amount(task.estimatedAmount), 0);
   const unallocated = amount(plan?.savedAmount);
   return { allocated, unallocated, prepared: allocated + unallocated, estimated };
+}
+
+/** Plans without costed tasks track one running fund; the others count ticked tasks.
+ * Mixing both would count the same money twice (saved first, then ticked). */
+export function planUsesFund(plan) {
+  return planTasksTotal(plan?.tasks) === 0;
+}
+export function planSavingsPatch(plan, delta) {
+  const next = amount(plan?.savedAmount) + delta;
+  if (!planUsesFund(plan)) throw new Error("Kế hoạch này tính theo đầu việc: hãy tick đầu việc đã xong.");
+  if (!Number.isSafeInteger(next) || next < 0) throw new Error("Số tiền rút ra lớn hơn số đã để dành.");
+  return { savedAmount: next };
 }
 
 export function validatePlan(input) {
@@ -76,7 +89,7 @@ export function planProgress(plan) {
   const funded = planFunding(plan).prepared;
   // A plan marked completed is, by definition, fully prepared.
   const prepared = plan?.status === "completed" ? Math.max(funded, target) : funded;
-  const percentage = target > 0 ? Math.round((prepared / target) * 100) : 0;
+  const percentage = sharePercent(prepared, target);
   return { percentage, width: Math.min(100, percentage), remaining: Math.max(0, target - prepared), prepared };
 }
 

@@ -10,7 +10,7 @@ const read = (file) => readFileSync(join(root, file), "utf8");
 
 test("Sổ nợ: form lưu bằng saveDebt(data, id), không dùng save(id, data) chung của collection", () => {
   const page = read("src/pages/DebtsPage.jsx");
-  assert.match(page, /onSave=\{store\.saveDebt\}/);
+  assert.match(page, /await store\.saveDebt\(data, id\)/);
   assert.doesNotMatch(page, /onSave=\{store\.save\}/);
   assert.match(read("src/hooks/useDebts.js"), /async function saveDebt\(data, id = null\)/);
   assert.match(read("src/components/debts/DebtFormDialog.jsx"), /onSave\(clean, debt\?\.id\)/);

@@ -36,10 +36,12 @@ export default function DebtDetailsDialog({ debt, onClose, onEdit, onDelete, onP
     if (!Number.isSafeInteger(amount) || amount <= 0 || amount > rest) {
       setError("Nhập số tiền hợp lệ và không vượt số còn nợ."); return;
     }
+    if (date > localDate()) { setError("Ngày thanh toán không hợp lệ: ngày này chưa tới."); return; }
     if (date < debt.date) { setError("Ngày thanh toán không được trước ngày ghi nợ."); return; }
+    if (full && !await confirm({ title: "Tất toán khoản nợ?", message: `Ghi nhận ${isReceivable ? `${debt.person} đã trả` : `bạn đã trả ${debt.person}`} đủ ${formatMoney(rest)} ngày ${formatDate(date)}.`, confirmLabel: "Tất toán" })) return;
     setBusy(true); setError("");
     try {
-      await onPayment(debt.id, { amount, date, note: full ? "Tất toán" : note });
+      await onPayment(debt.id, { amount, date, note: note.trim() || (full ? "Tất toán" : "") });
       setAmountText(""); setNote("");
     } catch (reason) { setError(reason?.message || "Chưa ghi nhận được khoản trả."); }
     finally { setBusy(false); }
@@ -55,7 +57,7 @@ export default function DebtDetailsDialog({ debt, onClose, onEdit, onDelete, onP
   }
 
   async function removeDebt() {
-    const accepted = await confirm({ title: "Xóa khoản nợ?", message: "Xóa luôn lịch sử thanh toán của khoản này. Không thể hoàn tác.", confirmLabel: "Xóa khoản nợ", destructive: true });
+    const accepted = await confirm({ title: "Xóa khoản nợ?", message: "Xóa luôn lịch sử thanh toán của khoản này.", confirmLabel: "Xóa khoản nợ", destructive: true });
     if (!accepted) return;
     setBusy(true); setError("");
     try { await onDelete(debt.id); onClose(); }
@@ -73,14 +75,14 @@ export default function DebtDetailsDialog({ debt, onClose, onEdit, onDelete, onP
         <button type="button" aria-label="Đóng" className={`${button} !min-h-9 !px-3`} disabled={busy} onClick={onClose}>✕</button>
       </header>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-3 gap-2">
           {[
             { title: "Số nợ ban đầu", amount: debt.amount, color: "" },
             { title: isReceivable ? "Đã thu hồi" : "Đã trả", amount: paid, color: "text-emerald-700 dark:text-emerald-400" },
             { title: "Còn lại", amount: rest, color: rest ? "text-amber-700 dark:text-amber-400" : "text-emerald-700 dark:text-emerald-400" },
-          ].map((item) => <div key={item.title} className="min-w-0 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60"><p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{item.title}</p><p className={`mt-1 break-words text-base font-extrabold tabular-nums ${item.color}`}>{formatMoney(item.amount)}</p></div>)}
+          ].map((item) => <div key={item.title} className="min-w-0 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60"><p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{item.title}</p><p className={`mt-1 break-words text-sm font-extrabold tabular-nums sm:text-base ${item.color}`}>{formatMoney(item.amount)}</p></div>)}
         </div>
-        {debt.note && <p className="rounded-xl bg-slate-50 p-3 text-sm leading-relaxed text-slate-600 dark:bg-slate-800/50 dark:text-slate-300">{debt.note}</p>}
+        {debt.note && <p className="whitespace-pre-wrap break-words rounded-xl bg-slate-50 p-3 text-sm leading-relaxed text-slate-600 dark:bg-slate-800/50 dark:text-slate-300">{debt.note}</p>}
         {status === "paid" && <p className="rounded-xl bg-emerald-50 p-3 text-sm font-bold text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">✓ Đã tất toán đầy đủ</p>}
         {rest > 0 && <form className="grid gap-3 rounded-2xl border border-slate-200 p-4 dark:border-slate-700" onSubmit={(event) => submit(event)}>
           <h3 className="text-sm font-extrabold">{isReceivable ? "Ghi nhận tiền đã thu" : "Ghi nhận tiền đã trả"}</h3>
