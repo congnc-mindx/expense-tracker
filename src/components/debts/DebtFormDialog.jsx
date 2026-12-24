@@ -53,7 +53,7 @@ export default function DebtFormDialog({ debt, initialDirection = "payable", onS
           <p className="mb-2 text-sm font-bold">Chiều khoản nợ</p>
           <div className="grid grid-cols-2 gap-2">
             {[{ value: "payable", label: "Tôi đang nợ" }, { value: "receivable", label: "Người khác nợ tôi" }].map((option) => (
-              <label key={option.value} className={`flex min-h-12 cursor-pointer items-center justify-center rounded-xl border px-3 text-center text-sm font-bold transition-colors ${direction === option.value ? "border-emerald-600 bg-emerald-600 text-white" : "border-slate-300 hover:border-emerald-500 dark:border-slate-700 dark:hover:border-emerald-500"} ${hasPayments ? "opacity-70" : ""}`}>
+              <label key={option.value} className={`flex min-h-12 cursor-pointer items-center justify-center rounded-xl border px-3 text-center text-sm font-bold transition-colors ${direction === option.value ? "border-emerald-600 bg-emerald-700 text-white" : "border-slate-300 hover:border-emerald-500 dark:border-slate-700 dark:hover:border-emerald-500"} ${hasPayments ? "opacity-70" : ""}`}>
                 <input className="sr-only" type="radio" name="debt-direction" checked={direction === option.value} disabled={hasPayments} onChange={() => setDirection(option.value)} />{option.label}
               </label>
             ))}
@@ -61,7 +61,7 @@ export default function DebtFormDialog({ debt, initialDirection = "payable", onS
           {hasPayments && <p className={`mt-2 text-xs ${muted}`}>Không đổi chiều nợ sau khi đã có thanh toán.</p>}
         </div>
         <label className="grid gap-1.5 text-sm font-semibold">{direction === "payable" ? "Tôi nợ ai?" : "Ai đang nợ tôi?"}
-          <input className={input} autoFocus maxLength={120} required value={person} onChange={(event) => setPerson(event.target.value)} placeholder="VD: Minh Anh" />
+          <input className={input} data-autofocus maxLength={120} required value={person} onChange={(event) => setPerson(event.target.value)} placeholder="VD: Minh Anh" />
         </label>
         <label className="grid gap-1.5 text-sm font-semibold">
           <span className="flex flex-wrap items-baseline gap-x-1.5">Số tiền gốc <span className="text-xs font-normal text-slate-500">(nghìn đồng)</span></span>

@@ -22,6 +22,8 @@ export default function SummaryPage({
   const { getCategoryById } = useCategories();
   const analytics = monthlyAnalytics(transactions, month);
   const previousMonth = Number(month.slice(5)) === 1 ? 12 : Number(month.slice(5)) - 1;
+  const ongoing = month === today.slice(0, 7);
+  const daysSoFar = ongoing ? Number(today.slice(8)) : analytics.daily.length;
   const activeDays = analytics.daily.filter((d) => d.expense > 0).length;
   return (
     <div className="grid gap-3 sm:gap-5">
@@ -41,11 +43,11 @@ export default function SummaryPage({
       ) : (
         <>
           <PeriodHero income={analytics.income} expense={analytics.expense}
-            previousIncome={analytics.previousIncome} previousExpense={analytics.previousExpense} compareLabel={`so với T${previousMonth}`}
+            previousIncome={analytics.previousIncome} previousExpense={analytics.previousExpense} compareLabel={ongoing ? `so với cả T${previousMonth}` : `so với T${previousMonth}`}
             extra={[
               { label: "Giao dịch thực tế", value: `${analytics.count} khoản` },
               { label: "Ngày có chi", value: `${activeDays}/${analytics.daily.length} ngày` },
-              { label: "Chi trung bình/ngày", value: formatMoney(Math.round(analytics.expense / analytics.daily.length / 1000) * 1000) },
+              { label: "Chi trung bình/ngày", value: formatMoney(Math.round(analytics.expense / daysSoFar / 1000) * 1000) },
               { label: "Chi nhiều nhất", value: analytics.categories.length ? getCategoryById(analytics.categories[0].id).name : "—" },
             ]} />
           <BudgetPace total={budget?.total || 0} spent={analytics.expense} month={month} today={today} />

@@ -3,7 +3,6 @@ import { button, muted, primary } from "../finance/ui";
 import { localDate } from "../../utils/finance";
 import { exportBackup, downloadJson } from "../../firebase/backup";
 import { validateBackup, prepareRestore, applyRestore } from "../../firebase/restoreBackup";
-import { downloadAnnualWorkbook } from "../../utils/annualExcel";
 import { useConfirm } from "../common/ConfirmProvider";
 import SmartSelect from "../common/SmartSelect";
 
@@ -37,6 +36,7 @@ export default function DataBackupPanel({ user, mindx }) {
     try {
       const data = await exportBackup(user.uid);
       if (asExcel) {
+        const { downloadAnnualWorkbook } = await import("../../utils/annualExcel");
         downloadAnnualWorkbook(data, year, mindx?.rows || [], mindx?.account?.uid || "");
         setMessage(`Đã xuất Excel năm ${year}.`);
       } else {
@@ -72,7 +72,7 @@ export default function DataBackupPanel({ user, mindx }) {
     if (count === 0) { setMessage("Không có bản ghi mới cần khôi phục."); return; }
     const accepted = await confirm({
       title: overwrite ? "Ghi đè dữ liệu trùng?" : "Khôi phục dữ liệu?",
-      message: `Sẽ ghi ${count} bản ghi lên Firebase. Không xóa dữ liệu khác.`,
+      message: `Sẽ ghi ${count} bản ghi. Không xóa dữ liệu khác.`,
       confirmLabel: "Khôi phục", destructive: overwrite,
     });
     if (!accepted) return;

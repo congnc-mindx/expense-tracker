@@ -42,7 +42,7 @@ export default function PlanDetailsDialog({ plan, busy, onClose, onEdit, onToggl
           {plan.tasks?.length ? plan.tasks.map((task) => <div key={task.id} className="flex min-w-0 items-center gap-3 border-b border-[#edf2ee] px-3 py-1.5 last:border-0 dark:border-slate-800">
             <label className="flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-sm font-semibold">
               <input type="checkbox" className="size-[18px] shrink-0 accent-emerald-600" checked={Boolean(task.done)} disabled={busy || completed} onChange={(event) => onToggleTask(plan,task.id,event.target.checked)}/>
-              <span className={`min-w-0 break-words ${task.done ? "text-slate-400 line-through" : ""}`}>{task.title}</span>
+              <span className={`min-w-0 break-words ${task.done ? "text-slate-500 line-through" : ""}`}>{task.title}</span>
             </label>
             <span className={`shrink-0 text-sm font-bold tabular-nums ${task.done ? "text-emerald-700 dark:text-emerald-400" : ""}`}>{formatMoney(Number(task.estimatedAmount) || 0)}</span>
           </div>) : <p className={`p-4 text-sm ${muted}`}>Chưa có đầu việc. Bạn có thể thêm trong phần Sửa kế hoạch.</p>}

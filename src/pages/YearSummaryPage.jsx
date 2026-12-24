@@ -37,10 +37,10 @@ function YearContent({ transactions, userId, year, view, goalAddSignal = 0 }) {
           {error}
         </p>
       )}
-      {loading && <p className="text-sm text-slate-500">Đang tải kế hoạch năm từ Firebase…</p>}
+      {loading && <p className="text-sm text-slate-500">Đang tải kế hoạch năm…</p>}
       {view !== "table" && <>
         <PeriodHero income={summary.income} expense={summary.expense}
-          previousIncome={analytics.previousIncome} previousExpense={analytics.previousExpense} compareLabel={`so với ${year - 1}`}
+          previousIncome={analytics.previousIncome} previousExpense={analytics.previousExpense} compareLabel={year === new Date().getFullYear() ? `so với cả năm ${year - 1}` : `so với ${year - 1}`}
           extra={[
             { label: "Chi TB/tháng có phát sinh", value: formatMoney(Math.round(analytics.averageExpense / 1000) * 1000) },
             { label: "Tháng chi cao nhất", value: analytics.largestExpenseMonth ? `T${analytics.largestExpenseMonth.month} · ${shortMoney(analytics.largestExpenseMonth.expense)}` : "—" },
@@ -108,7 +108,7 @@ function YearContent({ transactions, userId, year, view, goalAddSignal = 0 }) {
             </thead>
             <tbody>
               {summary.rows.map((row) => (
-                <tr key={row.month} className={`border-t border-slate-100 dark:border-slate-800 ${row.future ? "bg-slate-50 text-slate-400 dark:bg-slate-950 dark:text-slate-500" : "text-slate-700 dark:text-slate-300"}`}>
+                <tr key={row.month} className={`border-t border-slate-100 dark:border-slate-800 ${row.future ? "bg-slate-50 text-slate-500 dark:bg-slate-950 dark:text-slate-500" : "text-slate-700 dark:text-slate-300"}`}>
                   <th scope="row" className="px-4 py-4 text-left whitespace-nowrap">Tháng {row.month}</th>
                   <td className="px-4 py-4 whitespace-nowrap">{row.target === null ? "—" : formatMoney(row.target)}</td>
                   <td className="px-4 py-4 whitespace-nowrap">{row.future ? "—" : formatMoney(row.income)}</td>

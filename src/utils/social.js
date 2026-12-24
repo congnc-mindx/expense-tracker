@@ -22,7 +22,7 @@ export function validateSocialEntry(data) {
 }
 export function aggregatePeople(entries) {
   const map = new Map();
-  for (const entry of [...entries].sort((a,b)=> a.date.localeCompare(b.date))) {
+  for (const entry of entries.filter((entry) => entry?.personName && validDate(entry.date)).sort((a,b)=> a.date.localeCompare(b.date))) {
     const key = `${normalize(entry.personName.trim())}::${normalize(entry.group || "Chưa phân nhóm")}`;
     if (!key) continue;
     if (!map.has(key)) map.set(key, { key, name: entry.personName, group: entry.group || "Chưa phân nhóm", entries: [], given: 0, received: 0, cells: {} });

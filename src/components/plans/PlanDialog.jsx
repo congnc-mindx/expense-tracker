@@ -99,7 +99,7 @@ export default function PlanDialog({ plan, horizon: defaultHorizon = "short", on
 
   const titleField = (
           <label className="grid min-w-0 content-start gap-1.5 text-sm font-semibold">Tên kế hoạch
-            <input className={input} required maxLength={120} autoFocus={!plan} value={draft.title}
+            <input className={input} required maxLength={120} data-autofocus={!plan || undefined} value={draft.title}
               onChange={(event) => change("title", event.target.value)} placeholder={usesTasks ? "VD: Chuẩn bị đám cưới" : "VD: Quà Tết"} />
           </label>
   );

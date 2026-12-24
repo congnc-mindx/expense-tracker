@@ -84,7 +84,7 @@ export default function AnnualCashflowChart({
       <div className="mt-4 grid grid-cols-[34px_minmax(0,1fr)] sm:mt-6 gap-2 sm:grid-cols-[56px_minmax(0,1fr)] sm:gap-3">
         <div
           aria-hidden="true"
-          className="flex h-40 flex-col justify-between pb-0 text-right text-[10px] font-medium tabular-nums text-slate-400 dark:text-slate-500 sm:h-60 sm:text-xs"
+          className="flex h-40 flex-col justify-between pb-0 text-right text-[10px] font-medium tabular-nums text-slate-500 dark:text-slate-400 sm:h-60 sm:text-xs"
         >
           <span>{axisNumber(scale)}</span>
           <span>{axisNumber(scale * 0.75)}</span>

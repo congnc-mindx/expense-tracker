@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 export default function FloatingPanel({ anchorRef, open, onClose, children, maxHeight = 288, minWidth = 244, className = "" }) {
   const panelRef = useRef(null);
   const closeRef = useRef(onClose);
-  closeRef.current = onClose;
+  useLayoutEffect(() => { closeRef.current = onClose; });
   const [place, setPlace] = useState(null);
   const [container, setContainer] = useState(null);
 

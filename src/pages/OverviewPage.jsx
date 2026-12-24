@@ -1,9 +1,10 @@
 import FinanceCards from "../components/finance/FinanceCards";
+import QuickChips from "../components/finance/QuickChips";
 import AnnualCashflowChart from "../components/finance/AnnualCashflowChart";
 import TransactionList from "../components/finance/TransactionList";
 import { button, muted, panel } from "../components/finance/ui";
 import { useCategories } from "../context/CategoryContext";
-import { isActual, totals } from "../utils/finance";
+import { isActual, localDate, totals } from "../utils/finance";
 import { formatMoney } from "../utils/money.js";
 import { getBudgetProgress } from "../utils/budgetProgress.js";
 
@@ -44,11 +45,10 @@ function groupBreakdown(rows, groups, getCategoryById) {
 }
 
 function DonutChart({ groups, expense, count }) {
-  let current = 0;
-  const stops = groups.map((group) => {
-    const start = current;
-    current += (group.amount / expense) * 100;
-    return `${group.visual.color} ${start.toFixed(2)}% ${Math.min(current, 100).toFixed(2)}%`;
+  const stops = groups.map((group, index) => {
+    const start = groups.slice(0, index).reduce((sum, item) => sum + item.amount, 0) / expense * 100;
+    const end = Math.min(start + (group.amount / expense) * 100, 100);
+    return `${group.visual.color} ${start.toFixed(2)}% ${end.toFixed(2)}%`;
   });
   const background = stops.length
     ? `conic-gradient(${stops.join(", ")})`
@@ -211,10 +211,12 @@ function RecentTransactions({ recent, onNavigate }) {
   );
 }
 
-export default function OverviewPage({ rows, allTransactions, month, onMonthChange, budget, onNavigate }) {
+export default function OverviewPage({ rows, allTransactions, month, onMonthChange, budget, onNavigate, today = localDate(), quickItems = [], onQuick, onManageQuick }) {
   const { groups, getCategoryById } = useCategories();
   const { income, expense } = totals(rows);
-  const recent = [...rows]
+  // Booked ahead (e.g. rent due on the 28th) counts in the month, but it is not "recent".
+  const past = rows.filter((tx) => tx.date <= today);
+  const recent = (past.length ? past : [...rows])
     .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")) ||
       Number(b.createdAt || 0) - Number(a.createdAt || 0))
     .slice(0, 5);
@@ -228,6 +230,11 @@ export default function OverviewPage({ rows, allTransactions, month, onMonthChan
         { label: "Chênh lệch thu − chi", value: income - expense },
         { label: "Ngân sách còn lại", value: Number(budget?.total) > 0 ? budget.total - expense : "Chưa đặt", color: "amber", symbol: "◎" },
       ]} />
+
+      {onQuick && month === today.slice(0, 7) && <section aria-labelledby="overview-quick-title" className="grid min-w-0 gap-1.5">
+        <h2 id="overview-quick-title" className="text-xs font-semibold text-slate-500 dark:text-slate-400">Ghi nhanh cho hôm nay</h2>
+        <QuickChips items={quickItems} onUse={onQuick} onManage={onManageQuick} />
+      </section>}
 
       <AnnualCashflowChart transactions={allTransactions} selectedMonth={month} onMonthChange={onMonthChange} />
 

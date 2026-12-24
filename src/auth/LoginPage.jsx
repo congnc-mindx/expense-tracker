@@ -19,10 +19,10 @@ const authErrors = {
   "auth/user-disabled": "Tài khoản đã bị vô hiệu hóa.",
   "auth/operation-not-allowed": "Chưa bật Email/Password trong Firebase Authentication.",
   "auth/unauthorized-domain": "Tên miền hiện tại chưa được cấp phép trong Firebase Authentication.",
-  "auth/invalid-api-key": "Cấu hình Firebase chưa đúng. Kiểm tra .env.local.",
+  "auth/invalid-api-key": "Cấu hình Firebase chưa đúng. Kiểm tra file .env.",
   "auth/missing-email": "Vui lòng nhập email để tiếp tục.",
 };
-const friendlyError = (error) => authErrors[error?.code] || "Có lỗi khi kết nối tài khoản. Hãy kiểm tra Firebase và thử lại.";
+const friendlyError = (error) => authErrors[error?.code] || "Có lỗi khi kết nối tài khoản. Vui lòng thử lại.";
 
 export default function LoginPage({ configError = "" }) {
   const [email, setEmail] = useState("");
@@ -71,7 +71,7 @@ export default function LoginPage({ configError = "" }) {
   }
 
   return (
-    <div className="min-h-dvh bg-[#f4f8f5] text-slate-900 lg:h-dvh lg:overflow-hidden">
+    <div className="min-h-dvh bg-[#f4f8f5] text-slate-900 scheme-light lg:h-dvh lg:overflow-hidden">
       <div className="mx-auto flex min-h-dvh max-w-[1440px] flex-col p-4 sm:p-5 lg:h-full lg:min-h-0 lg:flex-row lg:gap-4 lg:p-5">
         <section className="login-brand relative hidden w-[50%] min-w-0 flex-col justify-between overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#153e29] via-[#21623e] to-[#4f9864] p-8 text-white lg:flex xl:p-10">
           <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-24 size-[540px] rounded-full border border-white/15" />
@@ -87,7 +87,7 @@ export default function LoginPage({ configError = "" }) {
               <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm"><p className="text-2xl">♡</p><p className="mt-2 font-bold">Sổ quan hệ lâu dài</p><p className="mt-1 text-xs leading-5 text-emerald-100">Lưu từng lần gửi và nhận</p></div>
             </div>
           </div>
-          <p className="login-footnote relative text-xs text-emerald-100">Đăng nhập bảo mật bằng Firebase Authentication · Dữ liệu riêng theo tài khoản</p>
+          <p className="login-footnote relative text-xs text-emerald-100">Đăng nhập bảo mật · Dữ liệu riêng theo tài khoản</p>
         </section>
 
         <main className="flex min-w-0 flex-1 items-center justify-center px-1 py-6 sm:px-6 lg:overflow-y-auto lg:px-8 lg:py-3">
@@ -110,9 +110,9 @@ export default function LoginPage({ configError = "" }) {
               <p className="-mt-2 text-xs leading-5 text-slate-500">{remember ? "Bạn sẽ duy trì đăng nhập sau khi đóng trình duyệt trên thiết bị này, cho đến khi đăng xuất hoặc phiên bị thu hồi." : "Phiên đăng nhập chỉ được duy trì trong phiên trình duyệt hiện tại."}</p>
               {(configError || error) && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-700">{configError || error}</p>}
               {notice && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-700">{notice}</p>}
-              <button type="submit" disabled={busy || resetBusy || Boolean(configError)} className="mt-1 h-12 w-full rounded-xl bg-emerald-600 px-5 py-3 font-extrabold text-white shadow-lg shadow-emerald-600/15 transition hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-60">{busy ? "Đang xác thực…" : "Đăng nhập vào zWhisFlow  →"}</button>
+              <button type="submit" disabled={busy || resetBusy || Boolean(configError)} className="mt-1 h-12 w-full rounded-xl bg-emerald-700 px-5 py-3 font-extrabold text-white shadow-lg shadow-emerald-600/15 transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-60">{busy ? "Đang xác thực…" : "Đăng nhập vào zWhisFlow  →"}</button>
             </form>
-            <div className="mt-6 border-t border-slate-200 pt-4"><p className="text-xs leading-6 text-slate-500">Chỉ những tài khoản được tạo trong Firebase Authentication mới có quyền đăng nhập. Không có đăng ký tài khoản công khai.</p></div>
+            <div className="mt-6 border-t border-slate-200 pt-4"><p className="text-xs leading-6 text-slate-500">Ứng dụng cá nhân: chỉ tài khoản được cấp sẵn mới đăng nhập được.</p></div>
           </div>
         </main>
       </div>

@@ -56,12 +56,23 @@ export function budgetNotifications({ budget, transactions = [], month, today, c
   return items;
 }
 
+/** Recurring income is never booked by itself; without a reminder a due payment is simply forgotten. */
+export function recurringIncomeNotifications(rows = [], today) {
+  return rows.filter((row) => row.type === "income" && row.date <= today).map((row) => ({
+    id: `recurring:${row.id}`, kind: "recurring", page: "income", month: row.recurringMonth, tone: "warning",
+    title: "Khoản thu định kỳ chưa ghi nhận",
+    detail: `${row.title} · ${formatMoney(row.amount)} · hẹn ${vnDate(row.date)}`,
+    rank: 1, sort: row.date,
+  }));
+}
+
 /** Most urgent first (overdue/exceeded before due soon/near limit), stable otherwise. */
-export function buildNotifications({ debts, budget, transactions, today, categoryName }) {
+export function buildNotifications({ debts, budget, transactions, today, categoryName, recurring = [] }) {
   const month = String(today).slice(0, 7);
   return [
     ...debtNotifications(debts, today),
     ...budgetNotifications({ budget, transactions, month, today, categoryName }),
+    ...recurringIncomeNotifications(recurring, today),
   ].sort((a, b) => a.rank - b.rank || String(a.sort).localeCompare(String(b.sort)))
-    .map(({ rank, sort, ...item }) => item);
+    .map(({ rank: _rank, sort: _sort, ...item }) => item);
 }

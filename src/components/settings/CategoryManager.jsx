@@ -29,6 +29,7 @@ export default function CategoryManager({ initial, onSave, usedCategoryIds = [] 
   useEffect(() => { setConfig(structuredClone(initial)); }, [initial]);
 
   const items = useMemo(() => (config[type] || []).filter((cat) => {
+    if (type === "income" && cat.locked) return false; // unused since gifts received stopped counting as income
     if (!showHidden && cat.hidden) return false;
     if (type === "expense" && groupFilter !== "all" && cat.groupId !== groupFilter) return false;
     const groupName = config.groups.find((group) => group.id === cat.groupId)?.name || "";
@@ -38,11 +39,11 @@ export default function CategoryManager({ initial, onSave, usedCategoryIds = [] 
   const orderedGroups = type === "expense"
     ? config.groups.filter((group) => paging.visible.some((cat) => cat.groupId === group.id))
     : [{ id: "income", name: "Nguồn thu" }];
-  const countActive = config[type].filter((cat) => !cat.hidden).length;
+  const countActive = config[type].filter((cat) => !cat.hidden && !(type === "income" && cat.locked)).length;
   const countHidden = config[type].filter((cat) => cat.hidden).length;
   const blocked = (id) => usedCategoryIds.includes(id);
 
-  async function persist(next, success = "Đã lưu thay đổi danh mục lên Firebase.") {
+  async function persist(next, success = "Đã lưu thay đổi danh mục.") {
     if (saving) return;
     const clean = validateCategoryConfig(next);
     setSaving(true); setError(""); setMessage("");
@@ -121,7 +122,7 @@ export default function CategoryManager({ initial, onSave, usedCategoryIds = [] 
   return <section className={panel} aria-busy={saving}>
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div><h2 className="text-lg font-extrabold">Quản lý danh mục</h2>
-        <p className={`mt-1 ${muted}`}>Tìm và chỉnh sửa đúng danh mục bạn cần. Mỗi thao tác lưu trực tiếp lên Firebase.</p></div>
+        <p className={`mt-1 ${muted}`}>Tìm và chỉnh sửa đúng danh mục bạn cần. Mỗi thao tác lưu trực tiếp.</p></div>
       <div className="flex flex-wrap gap-2">
         {type === "expense" && <button type="button" className={button} disabled={saving} onClick={() => setGroupsOpen(true)}>Quản lý nhóm</button>}
         <button type="button" className={primary} disabled={saving} onClick={() => setEditor({ id: null })}>+ Thêm danh mục</button>
@@ -129,7 +130,7 @@ export default function CategoryManager({ initial, onSave, usedCategoryIds = [] 
     </div>
     <div className="mt-5 flex flex-wrap items-center gap-2 border-b border-[#e2eee5] pb-4 dark:border-slate-800" role="group" aria-label="Loại danh mục">
       {[["expense", "Chi tiêu"], ["income", "Thu nhập"]].map(([id, label]) => <button key={id} type="button" aria-pressed={type === id}
-        className={`min-h-10 rounded-xl px-4 text-sm font-bold transition-colors ${type === id ? "bg-emerald-600 text-white" : "text-slate-600 hover:bg-emerald-50 dark:text-slate-300 dark:hover:bg-slate-800"}`}
+        className={`min-h-10 rounded-xl px-4 text-sm font-bold transition-colors ${type === id ? "bg-emerald-700 text-white" : "text-slate-600 hover:bg-emerald-50 dark:text-slate-300 dark:hover:bg-slate-800"}`}
         onClick={() => { setType(id); setGroupFilter("all"); }}>{label}</button>)}
       <span className="ml-auto text-xs font-medium text-slate-500 dark:text-slate-400">{countActive} đang hiện · {countHidden} đã ẩn</span>
     </div>

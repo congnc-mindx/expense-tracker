@@ -13,7 +13,7 @@ const cardTitle = "text-sm font-extrabold sm:text-base";
 /** ▲/▼ change versus the previous period. `goodWhenUp` decides the colour. */
 export function DeltaChip({ current, previous, goodWhenUp = true, label }) {
   const change = percentChange(current, previous);
-  if (change === null) return <span className="text-[11px] text-slate-400">Chưa có kỳ trước</span>;
+  if (change === null) return <span className="text-[11px] text-slate-500">Chưa có kỳ trước</span>;
   const up = change > 0;
   const good = change === 0 ? null : up === goodWhenUp;
   const tone = good === null ? "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
@@ -115,7 +115,7 @@ export function SpendingCalendar({ month, daily, firstWeekday, today }) {
       <span className="text-xs text-slate-500 dark:text-slate-400">{activeDays}/{daily.length} ngày có chi</span>
     </div>
     <div className="grid grid-cols-7 gap-1 text-center">
-      {WEEKDAYS.map((d) => <span key={d} className="text-[10px] font-bold text-slate-400">{d}</span>)}
+      {WEEKDAYS.map((d) => <span key={d} className="text-[10px] font-bold text-slate-500">{d}</span>)}
       {Array.from({ length: firstWeekday }, (_, i) => <span key={`b${i}`} />)}
       {daily.map((d) => {
         const active = d.day === day?.day;
@@ -176,7 +176,7 @@ export function CashflowCard({ title, rows, accumulated, unit = "kỳ" }) {
         </button>)}
       </div>
       <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${rows.length},minmax(0,1fr))` }}>
-        {rows.map((r, i) => <span key={label(r)} className={`truncate text-center text-[10px] font-semibold ${i === index ? "text-slate-900 dark:text-white" : "text-slate-400"}`}>{r.label}</span>)}
+        {rows.map((r, i) => <span key={label(r)} className={`truncate text-center text-[10px] font-semibold ${i === index ? "text-slate-900 dark:text-white" : "text-slate-500"}`}>{r.label}</span>)}
       </div>
       <div className="flex gap-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400"><span className="flex items-center gap-1"><i className="size-2 rounded-full bg-emerald-500" />Thu</span><span className="flex items-center gap-1"><i className="size-2 rounded-full bg-rose-500" />Chi</span><span className="ml-auto">Cột cao nhất {shortMoney(max)}</span></div>
     </> : <BalanceLine rows={accumulated} index={index} onSelect={setSelected} unit={unit} />}
@@ -208,10 +208,10 @@ function BalanceLine({ rows, index, onSelect }) {
       </svg>
       <span aria-hidden="true" className={`absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-white dark:ring-slate-900 ${v >= 0 ? "bg-emerald-600" : "bg-rose-600"}`}
         style={{ left: `${x(index) / W * 100}%`, top: `${y(v) / H * 100}%` }} />
-      <span className="absolute left-0 top-0 text-[10px] font-semibold tabular-nums text-slate-400">{shortMoney(high)}</span>
-      {low < 0 && <span className="absolute bottom-0 left-0 text-[10px] font-semibold tabular-nums text-slate-400">{shortMoney(low)}</span>}
+      <span className="absolute left-0 top-0 text-[10px] font-semibold tabular-nums text-slate-500">{shortMoney(high)}</span>
+      {low < 0 && <span className="absolute bottom-0 left-0 text-[10px] font-semibold tabular-nums text-slate-500">{shortMoney(low)}</span>}
     </div>
-    <div className="mt-1 flex justify-between text-[10px] font-semibold text-slate-400"><span>{rows[0]?.label || "Ngày 1"}</span><span>Vạch đứt = 0 đ</span><span>{rows.at(-1)?.label || `Ngày ${rows.length}`}</span></div>
+    <div className="mt-1 flex justify-between text-[10px] font-semibold text-slate-500"><span>{rows[0]?.label || "Ngày 1"}</span><span>Vạch đứt = 0 đ</span><span>{rows.at(-1)?.label || `Ngày ${rows.length}`}</span></div>
   </div>;
 }
 
@@ -223,7 +223,7 @@ export function TopExpenses({ items, getCategoryById, title = "Khoản chi lớn
       {items.map((tx, i) => {
         const category = getCategoryById(tx.category);
         return <li key={tx.id || i} className="flex min-w-0 items-center gap-2.5 border-b border-slate-100 py-2 last:border-0 dark:border-slate-800">
-          <span className="w-4 shrink-0 text-center text-xs font-bold text-slate-400">{i + 1}</span>
+          <span className="w-4 shrink-0 text-center text-xs font-bold text-slate-500">{i + 1}</span>
           <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-base dark:bg-slate-800">{category.icon || "•"}</span>
           <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{tx.note || tx.title || category.name}</span>
             <span className="block truncate text-[11px] text-slate-500 dark:text-slate-400">{category.name} · {tx.date.split("-").reverse().join("/")}</span></span>
@@ -265,7 +265,7 @@ export function CategoryHeatmap({ rows, getCategoryById }) {
       <span className="text-xs text-slate-500 dark:text-slate-400">{active ? <>{getCategoryById(active.id).name} · T{cell.month + 1}: <strong className="tabular-nums text-slate-800 dark:text-slate-100">{formatMoney(active.months[cell.month])}</strong></> : "Chạm vào ô để xem số tiền"}</span></div>
     <div className="grid grid-cols-[minmax(64px,7rem)_repeat(12,minmax(0,1fr))] items-center gap-[3px]">
       <span />
-      {Array.from({ length: 12 }, (_, m) => <span key={m} className="text-center text-[9px] font-bold text-slate-400 sm:text-[10px]">{m + 1}</span>)}
+      {Array.from({ length: 12 }, (_, m) => <span key={m} className="text-center text-[9px] font-bold text-slate-500 sm:text-[10px]">{m + 1}</span>)}
       {rows.map((row) => {
         const category = getCategoryById(row.id);
         return [<span key={`${row.id}-n`} className="truncate pr-1 text-[11px] font-semibold sm:text-xs" title={category.name}>{category.icon} {category.name}</span>,

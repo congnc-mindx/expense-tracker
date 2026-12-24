@@ -1,6 +1,6 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from "firebase/firestore";
 
 // This is the *Salary Tracker* Firebase Web config, separate from zWhisFlow.
 // Firebase API keys are public client identifiers, NOT service account credentials.
@@ -16,4 +16,4 @@ export const mindxConfigured = Object.values(config).every(looksValid);
 const name = "mindx-salary-secondary";
 const app = mindxConfigured ? (getApps().some((candidate) => candidate.name === name) ? getApp(name) : initializeApp(config, name)) : null;
 export const mindxAuth = app ? getAuth(app) : null;
-export const mindxDb = app ? getFirestore(app) : null;
+export const mindxDb = app ? initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }) : null;

@@ -31,11 +31,11 @@ export default function PlanTaskEditor({ tasks, newTask, onNewTaskChange, newAmo
         {tasks.map((task) => <div key={task.id} className="grid grid-cols-[18px_minmax(0,1fr)_6.5rem_2.5rem] items-center gap-2 sm:grid-cols-[18px_minmax(0,1fr)_8.5rem_2.5rem]">
           <input type="checkbox" checked={task.done} className="size-[18px] accent-emerald-600"
             aria-label={`Đã xong ${task.title}`} onChange={(event) => onChangeTask(task.id, { done: event.target.checked })}/>
-          <input aria-label="Tên đầu việc" value={task.title} maxLength={150} className={`${cell} font-semibold ${task.done ? "text-slate-400 line-through" : ""}`}
+          <input aria-label="Tên đầu việc" value={task.title} maxLength={150} className={`${cell} font-semibold ${task.done ? "text-slate-500 line-through" : ""}`}
             onChange={(event) => onChangeTask(task.id, { title: event.target.value })}/>
           <input aria-label={`Chi phí dự kiến ${task.title}`} className={`${cell} text-right tabular-nums`} inputMode="decimal" placeholder="0" value={task.estimatedText}
             onChange={(event) => onChangeTask(task.id, { estimatedText: event.target.value })} onBlur={() => onFormatTask?.(task.id)}/>
-          <button type="button" className={`${button} !size-10 !min-h-10 !p-0 text-slate-400 hover:!text-rose-600`} aria-label={`Xóa đầu việc ${task.title}`} onClick={() => onRemoveTask(task.id)}>×</button>
+          <button type="button" className={`${button} !size-10 !min-h-10 !p-0 text-slate-500 hover:!text-rose-600`} aria-label={`Xóa đầu việc ${task.title}`} onClick={() => onRemoveTask(task.id)}>×</button>
         </div>)}
 
         <div className="mt-1 grid grid-cols-[18px_minmax(0,1fr)_6.5rem_2.5rem] items-center gap-2 border-t border-dashed border-slate-200 pt-3 dark:border-slate-700 sm:grid-cols-[18px_minmax(0,1fr)_8.5rem_2.5rem]">

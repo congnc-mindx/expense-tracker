@@ -1,5 +1,5 @@
 import MoneyEquivalent from "../common/MoneyEquivalent";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import useModalDialog from "../common/useModalDialog";
 import SmartSelect from "../common/SmartSelect";
 import { button, input, primary, muted } from "./ui";
@@ -20,14 +20,17 @@ export default function YearGoalsDialog({ year, rows, initialMonth, onSave, onCl
   const [busy, setBusy] = useState(false);
   const modal = useModalDialog(onClose, busy);
 
-  useEffect(() => {
-    if (scope !== "month") return;
-    const row = rows[month - 1];
+  // Runs on user choice only: a background sync must not overwrite what is being typed.
+  function load(nextScope, nextMonth) {
+    setScope(nextScope);
+    setMonth(nextMonth);
+    setError("");
+    if (nextScope !== "month") return;
+    const row = rows[nextMonth - 1];
     setIncome(toText(row.target));
     setSavingsTarget(toText(row.savingsTarget));
     setSaved(toText(row.savings));
-    setError("");
-  }, [month, scope, rows]);
+  }
 
   async function submit(e) {
     e.preventDefault();
@@ -62,12 +65,12 @@ export default function YearGoalsDialog({ year, rows, initialMonth, onSave, onCl
             <legend className="mb-2 text-sm font-semibold">Phạm vi áp dụng</legend>
             {[{ value: "month", label: "Một tháng" }, { value: "all", label: "Cả 12 tháng" }].map((option) => (
               <label key={option.value} className={`flex cursor-pointer items-center justify-center rounded-xl border px-3 py-2.5 text-sm font-bold ${scope === option.value ? "border-emerald-600 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300" : "border-slate-300 dark:border-slate-700"}`}>
-                <input className="sr-only" type="radio" name="scope" value={option.value} checked={scope === option.value} onChange={() => setScope(option.value)} />{option.label}
+                <input className="sr-only" type="radio" name="scope" value={option.value} checked={scope === option.value} onChange={() => load(option.value, month)} />{option.label}
               </label>
             ))}
           </fieldset>
           {scope === "month" && <label className="block space-y-2 text-sm font-semibold">Tháng áp dụng
-            <SmartSelect label="Tháng áp dụng" value={String(month)} options={months} onChange={(value) => setMonth(Number(value))} />
+            <SmartSelect label="Tháng áp dụng" value={String(month)} options={months} onChange={(value) => load("month", Number(value))} />
           </label>}
           {scope === "all" && <p className="rounded-xl bg-amber-50 p-3 text-xs font-medium leading-5 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">Cập nhật mục tiêu cho toàn bộ 12 tháng năm {year}; số tiền tiết kiệm đã ghi nhận ở từng tháng được giữ nguyên.</p>}
           <label className="block space-y-2 text-sm font-semibold">Mục tiêu thu nhập <span className="font-normal text-slate-500">(nghìn đồng)</span>

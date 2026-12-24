@@ -45,7 +45,7 @@ test("Điều hướng cũ từ Tổng quan mở đúng tab và thêm giao dịc
   assert.match(app, /onNavigate=\{navigate\}/);
   assert.match(app, /page === "transactions" && transactionType !== "recurring" \? transactionType : "expense"/);
   assert.match(app, /onTypeChange=\{setTransactionType\}/);
-  assert.match(app, /socialToTransaction/);
+  assert.match(app, /socialLedgerTransactions/);
   assert.match(app, /saveTransaction/);
   assert.match(app, /deleteTransaction/);
   assert.match(read("src/pages/OverviewPage.jsx"), /onNavigate\("income"\)/);

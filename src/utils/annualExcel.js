@@ -4,10 +4,11 @@ import { debtBalanceAt, debtPayments } from "./debts.js";
 import { mindxSalaryTransactions, legacyMindxReceiptsExcluded } from "../integrations/mindx/projection.js";
 import { inMindxSyncWindow } from "../integrations/mindx/periods.js";
 import { automaticRecurringExpenses } from "./automaticLedger.js";
-import { socialToTransaction } from "./socialAccounting.js";
+import { socialLedgerTransactions } from "./socialAccounting.js";
 import { resolveMonthlyBudget } from "./budgetInheritance.js";
 import { defaultCategoryConfig, resolveCategoryConfig, categoryById } from "./categoryConfig.js";
 
+// eslint-disable-next-line no-control-regex -- control characters are illegal in XML
 const xml = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
 const encoder = new TextEncoder();
 const money = (value) => Number.isFinite(Number(value)) ? Math.round(Number(value)) : 0;
@@ -32,7 +33,7 @@ export function buildAnnualSheets(snapshot, year, salaryRows = [], salaryUid = "
   const mindxRows = mindxSalaryTransactions(salaryRows, salaryUid, transactions,
     config.income.find((cat) => cat.id === "mindx")?.id || "salary");
   const combined = [...legacyMindxReceiptsExcluded(transactions, salaryRows, salaryUid),
-    ...social.map(socialToTransaction), ...automaticExpenses, ...mindxRows]
+    ...socialLedgerTransactions(social), ...automaticExpenses, ...mindxRows]
     .filter((row) => row.date?.startsWith(`${year}-`))
     .sort((a, b) => String(a.date).localeCompare(String(b.date)));
   const amounts = Array.from({ length: 12 }, (_, index) => ({ month: index + 1, income: 0, expense: 0 }));
@@ -100,10 +101,10 @@ export function buildAnnualSheets(snapshot, year, salaryRows = [], salaryUid = "
       debt.direction === "receivable" ? "Đã thu hồi" : "Đã trả", payment.date, moneyCell(payment.amount), info(payment.note)]);
   }
   const categoryRows = [["Chiều", "ID", "Tên danh mục", "Nhóm", "Đã ẩn"],
-    ...[...config.expense, ...config.income].map((row) => [row.type === "income" ? "Thu" : "Chi", row.id, row.name, row.groupId, row.hidden ? "Có" : "Không"])];
+    ...[...config.expense, ...config.income.filter((row) => !row.locked)].map((row) => [row.type === "income" ? "Thu" : "Chi", row.id, row.name, row.groupId, row.hidden ? "Có" : "Không"])];
   const readme = [["zWhisFlow · SAO LƯU NĂM " + year], ["Thời gian xuất", new Date().toISOString()],
     ["Lưu ý", "Các sheet chỉ lấy dữ liệu thuộc năm chọn; kế hoạch chưa có ngày được đưa vào sheet Kế hoạch."],
-    ["Thu chi", "Sổ mừng được ghi riêng ở sheet Sổ mừng, nhưng đã tính vào Tổng hợp và Giao dịch (không có bản ghi Firestore trùng)."],
+    ["Thu chi", "Khoản Mình gửi trong Sổ mừng được tính vào chi. Khoản Họ gửi chỉ có ở sheet Sổ mừng, không tính vào thu nhập."],
     ["Ngân sách", "Ghi trạng thái kế thừa hiệu lực từng tháng."],
     ["Bản sao lưu đầy đủ", "Nên lưu thêm tệp JSON xuất từ Cài đặt để giữ dữ liệu gốc và phục hồi Firestore khi cần."],
     ["Lương mindX", "Thu nhập theo tháng công việc phát sinh, tự cập nhật từ Salary Tracker."],
@@ -116,7 +117,7 @@ export function buildAnnualSheets(snapshot, year, salaryRows = [], salaryUid = "
     { name: "Giao dịch", rows: movements, moneyColumns: [5] },
     { name: "Sổ mừng", rows: socialRows, moneyColumns: [7] },
     { name: "Ngân sách", rows: budgetRows, moneyColumns: [3, 5] },
-    { name: "Kế hoạch", rows: planRows, moneyColumns: [5, 6] },
+    { name: "Kế hoạch", rows: planRows, moneyColumns: [6, 7] },
     { name: "Đầu việc", rows: taskRows, moneyColumns: [3, 4] },
     { name: "Mục tiêu năm", rows: yearGoalRows, moneyColumns: [2, 3, 4] },
     { name: "Lương mindX", rows: salary, moneyColumns: [2, 3, 4] },

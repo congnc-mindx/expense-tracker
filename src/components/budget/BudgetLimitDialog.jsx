@@ -44,7 +44,7 @@ export default function BudgetLimitDialog({ mode, categories, budget, categoryId
             options={categories.map((cat) => ({ value: cat.id, label: `${cat.icon || "•"} ${cat.name}` }))}/>
         </div>}
         <label className="grid gap-2 text-sm font-semibold">Hạn mức (nghìn đồng)
-          <input autoFocus inputMode="decimal" value={amountText} onChange={(e) => { setAmountText(sanitizeThousandsInput(e.target.value)); setError(""); }}
+          <input data-autofocus inputMode="decimal" value={amountText} onChange={(e) => { setAmountText(sanitizeThousandsInput(e.target.value)); setError(""); }}
             placeholder="0" className={`${input} !text-lg font-semibold tabular-nums`} />
           <MoneyEquivalent value={amountText} />
         </label>

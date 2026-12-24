@@ -145,7 +145,7 @@ export default function DebtsPage({ store, today, month, addSignal = 0 }) {
 
     {store.error && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">{store.error}</p>}
     {error && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">{error}</p>}
-    {store.loading ? <div className={`${panel} text-center text-sm text-slate-500`}>Đang tải Sổ nợ từ Firebase…</div> : filtered.length ? <>
+    {store.loading ? <div className={`${panel} text-center text-sm text-slate-500`}>Đang tải Sổ nợ…</div> : filtered.length ? <>
       <div className="grid min-w-0 items-stretch gap-3 lg:grid-cols-2">
         {paging.visible.map((debt) => <DebtCard key={debt.id} debt={debt} today={today} onOpen={(id) => { setError(""); setSelectedId(id); }} />)}
       </div>

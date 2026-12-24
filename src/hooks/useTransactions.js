@@ -1,5 +1,5 @@
-import { useMemo } from "react";
 import { doc, runTransaction } from "firebase/firestore";
+import { needsNetwork } from "../firebase/writes";
 import { db } from "../firebase/client";
 import { useCloudCollection } from "../firebase/useCloudCollection";
 import { defaultCategoryConfig } from "../utils/categoryConfig.js";
@@ -17,13 +17,15 @@ export function validateTransaction(tx, config = defaultCategoryConfig()) {
 export function useTransactions(uid, config) {
   const store = useCloudCollection(uid, "transactions");
   const transactions = store.rows;
-  async function saveTransaction(draft, id) {
+  async function saveTransaction(draft, id, newId) {
     const clean = validateTransaction(draft, config);
     if (store.loading || store.error) throw new Error(store.error || "Dữ liệu chưa tải xong.");
     if (id && !transactions.some((tx) => tx.id === id)) throw new Error("Giao dịch không tồn tại hoặc đã bị xóa.");
     const existing = id ? transactions.find((tx) => tx.id === id) : null;
-    await store.save(id || crypto.randomUUID(), { ...clean,
+    return store.save(id || newId || crypto.randomUUID(), { ...clean,
       ...(existing?.recurringId ? {recurringId:existing.recurringId,recurringMonth:existing.recurringMonth} : {}),
+      // Dropping these on edit would count a mindX salary twice (see legacyMindxReceiptsExcluded).
+      ...(existing?.mindxPeriod ? {mindxPeriod:existing.mindxPeriod,mindxSourceUid:existing.mindxSourceUid || ""} : {}),
       createdAt: existing?.createdAt || Date.now(), updatedAt: Date.now() });
   }
   async function saveRecurringPayment(tx, id) {
@@ -31,17 +33,23 @@ export function useTransactions(uid, config) {
     if (transactions.some(item=>item.id===id)) throw new Error("Khoản này đã được ghi nhận trong tháng.");
     const clean=validateTransaction({type:tx.type,date:tx.date,category:tx.category,amount:tx.amount,status:"actual",note:tx.note,source:""},config);
     // Atomic create: even two browser tabs cannot record the same installment twice.
-    await runTransaction(db, async (transaction) => {
+    await needsNetwork(() => runTransaction(db, async (transaction) => {
       const ref=doc(db,"users",uid,"transactions",id);
       const existing=await transaction.get(ref);
       if(existing.exists()) throw new Error("Khoản này đã được ghi nhận trong tháng.");
       transaction.set(ref,{...clean,recurringId:tx.recurringId,recurringMonth:tx.recurringMonth,createdAt:Date.now(),updatedAt:Date.now()});
-    });
+    }));
   }
   async function deleteTransaction(id) {
     if (store.loading || store.error) throw new Error(store.error || "Dữ liệu chưa tải xong.");
+    const row = transactions.find((tx) => tx.id === id);
     await store.remove(id);
+    return row;
   }
-  const availableYears = useMemo(() => [...new Set([new Date().getFullYear(), ...transactions.map((tx) => Number(tx.date.slice(0, 4)) )])].sort((a,b) => b-a), [transactions]);
-  return { transactions, saveTransaction, deleteTransaction, saveRecurringPayment, availableYears, error: store.error, loading: store.loading };
+  /** Undo of a delete: writes the exact document back under its original id. */
+  async function restoreTransaction(row) {
+    const { id, ...data } = row;
+    return store.save(id, data);
+  }
+  return { transactions, saveTransaction, deleteTransaction, restoreTransaction, saveRecurringPayment, error: store.error, loading: store.loading, ready: store.ready, fromCache: store.fromCache };
 }

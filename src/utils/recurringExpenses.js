@@ -50,7 +50,7 @@ function ruleForPeriod(rule, month) {
 }
 export function recurringForMonth(rules, month, transactions) {
   if (!validMonth(month)) return [];
-  const ids = new Set(transactions.map((tx) => tx.id));
+  const ids = transactions instanceof Set ? transactions : new Set(transactions.map((tx) => tx.id));
   return rules.flatMap((rule) => {
     const segment = ruleForPeriod(rule, month);
     if (!segment) return [];

@@ -13,7 +13,7 @@ export function validDate(value) {
 export function isActual(tx, today = localDate()) {
   if (!validDate(tx.date)) return false;
   // Expense commitments are accrued at the start of their budget MONTH.
-  // Future months do not count; received social gifts keep date-level precision.
+  // Future months do not count; social gifts keep date-level precision.
   if (tx.type === "expense" && tx.origin !== "social")
     return tx.date.slice(0, 7) <= today.slice(0, 7);
   return tx.date <= today && tx.status !== "planned";

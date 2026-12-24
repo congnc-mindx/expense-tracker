@@ -12,10 +12,10 @@ const LogoutIcon = () => <svg {...icon}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0
 
 const iconButton = `${button} relative !w-11 !shrink-0 !px-0`;
 const tone = {
-  bell: "text-sky-500 hover:!border-sky-300 hover:!bg-sky-50 dark:text-sky-300 dark:hover:!border-sky-700 dark:hover:!bg-sky-950/40",
-  sun: "text-amber-500 hover:!border-amber-300 hover:!bg-amber-50 dark:text-amber-300 dark:hover:!border-amber-700 dark:hover:!bg-amber-950/40",
-  moon: "text-indigo-500 hover:!border-indigo-300 hover:!bg-indigo-50 dark:text-indigo-300 dark:hover:!border-indigo-700 dark:hover:!bg-indigo-950/40",
-  logout: "text-rose-500 hover:!border-rose-300 hover:!bg-rose-50 dark:text-rose-300 dark:hover:!border-rose-700 dark:hover:!bg-rose-950/40",
+  bell: "!text-sky-500 hover:!border-sky-300 hover:!bg-sky-50 dark:!text-sky-300 dark:hover:!border-sky-700 dark:hover:!bg-sky-950/40",
+  sun: "!text-amber-500 hover:!border-amber-300 hover:!bg-amber-50 dark:!text-amber-300 dark:hover:!border-amber-700 dark:hover:!bg-amber-950/40",
+  moon: "!text-indigo-500 hover:!border-indigo-300 hover:!bg-indigo-50 dark:!text-indigo-300 dark:hover:!border-indigo-700 dark:hover:!bg-indigo-950/40",
+  logout: "!text-rose-500 hover:!border-rose-300 hover:!bg-rose-50 dark:!text-rose-300 dark:hover:!border-rose-700 dark:hover:!bg-rose-950/40",
 };
 const dot = { danger: "bg-rose-500", warning: "bg-amber-500" };
 

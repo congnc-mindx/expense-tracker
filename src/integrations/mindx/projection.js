@@ -4,7 +4,7 @@ import { localDate } from "../../utils/finance.js";
 /** Salary is attributed to its WORK month, regardless of the bank transfer date.
  * These are read-only projections; no duplicate transaction is written to Firestore.
  */
-export function mindxSalaryTransactions(rows = [], accountUid, existing = [], category = "mindx", today = localDate()) {
+export function mindxSalaryTransactions(rows = [], accountUid, _existing = [], category = "mindx", today = localDate()) {
   if (!accountUid) return [];
   return rows.filter(validSalaryPeriod).filter((row) => inMindxSyncWindow(row.period))
     .filter((row) => row.expectedIncome > 0)

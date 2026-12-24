@@ -48,6 +48,7 @@ section {
 
 /* ---------- Mobile polish ---------- */
 html {
+  background: #f4f8f5; /* seen when over-scrolling and behind the notch */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   overscroll-behavior-y: none;
@@ -64,6 +65,21 @@ body {
 }
 .zwhis-scroll-x::-webkit-scrollbar {
   display: none;
+}
+
+html.dark {
+  background: #020617;
+  color-scheme: dark;
+}
+.zwhis-toast {
+  display: flex;
+  top: auto;
+  bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+  z-index: 300;
+  animation: zwhis-fade-in 0.2s ease-out;
+}
+@media (min-width: 1024px) {
+  .zwhis-toast { bottom: 1.5rem; }
 }
 
 @keyframes zwhis-sheet-up {
@@ -96,5 +112,5 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .zwhis-sheet, .zwhis-fade, dialog[open], dialog[open]::backdrop { animation: none !important; }
+  .zwhis-sheet, .zwhis-fade, .zwhis-toast, dialog[open], dialog[open]::backdrop { animation: none !important; }
 }

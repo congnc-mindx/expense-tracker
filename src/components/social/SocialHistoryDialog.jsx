@@ -77,7 +77,7 @@ export default function SocialHistoryDialog({ person, onClose, onAdd, onEdit, on
                 </div>
                 {pendingDelete === entry.id && (
                   <div className="mt-2 flex flex-wrap items-center justify-end gap-2 rounded-lg bg-rose-50 p-2.5 text-xs dark:bg-rose-950/20">
-                    <span className="mr-auto font-semibold text-rose-700 dark:text-rose-300">Xóa khoản này khỏi sổ và báo cáo thu/chi?</span>
+                    <span className="mr-auto font-semibold text-rose-700 dark:text-rose-300">{entry.direction === "given" ? "Xóa khoản này khỏi sổ và khỏi tổng chi?" : "Xóa khoản này khỏi sổ?"}</span>
                     <button type="button" className={`${button} !min-h-8 !px-3 !text-xs`} disabled={deleting} onClick={() => setPendingDelete(null)}>Hủy</button>
                     <button type="button" className="min-h-8 rounded-lg bg-rose-600 px-3 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-50" disabled={deleting} onClick={() => confirmDelete(entry.id)}>{deleting ? "Đang xóa…" : "Xác nhận xóa"}</button>
                   </div>

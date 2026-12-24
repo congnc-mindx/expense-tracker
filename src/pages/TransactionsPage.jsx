@@ -2,20 +2,22 @@ import { useState } from "react";
 import SmartSelect from "../components/common/SmartSelect";
 import FinanceCards from "../components/finance/FinanceCards";
 import TransactionList from "../components/finance/TransactionList";
-import { panel, input, muted, button } from "../components/finance/ui";
+import { panel, input, muted } from "../components/finance/ui";
 import { useCategories } from "../context/CategoryContext";
 import { isActual, normalize } from "../utils/finance";
+import { formatMoney } from "../utils/money.js";
 import useIncrementalList from "../components/common/useIncrementalList";
 import LoadMoreButton from "../components/common/LoadMoreButton";
 import MobileFilters from "../components/common/MobileFilters";
 
-export default function TransactionsPage({ type, rows, onEdit, onDelete, onSocialNavigate, onRecurringPayment }) {
+export default function TransactionsPage({ type, rows, allRows = rows, onEdit, onDelete, onSocialNavigate, onRecurringPayment }) {
   const { expense: EXPENSE_CATEGORIES, income: INCOME_CATEGORIES, getCategoryById } = useCategories();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [status, setStatus] = useState("all");
+  const [everyMonth, setEveryMonth] = useState(false);
   const categories =
-    type === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+    type === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES.filter((item) => !item.locked);
   const all = rows.filter((tx) => tx.type === type);
   const actual = all
     .filter((tx) => isActual(tx))
@@ -23,7 +25,8 @@ export default function TransactionsPage({ type, rows, onEdit, onDelete, onSocia
   const planned = all
     .filter((tx) => !isActual(tx))
     .reduce((sum, tx) => sum + tx.amount, 0);
-  const filtered = all
+  const source = everyMonth ? allRows.filter((tx) => tx.type === type && tx.date) : all;
+  const filtered = source
     .filter(
       (tx) =>
         (category === "all" || tx.category === category) &&
@@ -39,7 +42,7 @@ export default function TransactionsPage({ type, rows, onEdit, onDelete, onSocia
       // Paid: newest first. Upcoming: nearest due date first.
       return plannedA ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date) || (b.createdAt || 0)-(a.createdAt || 0);
     });
-  const paging = useIncrementalList(filtered, [type, query, category, status], 10);
+  const paging = useIncrementalList(filtered, [type, query, category, status, everyMonth], 10);
   return (
     <div className="grid gap-3 sm:gap-6">
       <FinanceCards compact columns={3}
@@ -51,7 +54,7 @@ export default function TransactionsPage({ type, rows, onEdit, onDelete, onSocia
             color: type === "income" ? "green" : "red",
           },
           { label: "Dự kiến", value: planned, color: "amber" },
-          { label: "Số khoản trong tháng", value: `${all.length} khoản` },
+          { label: "Số khoản trong tháng", value: `${all.length} khoản`, desktopOnly: true },
         ]}
       />
       <section className={panel}>
@@ -76,6 +79,12 @@ export default function TransactionsPage({ type, rows, onEdit, onDelete, onSocia
             <SmartSelect label="Trạng thái" value={status} onChange={(v)=>{setStatus(v);}} options={[{value:"all",label:"Tất cả trạng thái"},{value:"actual",label:type === "income" ? "Đã nhận" : "Đã chi"},{value:"planned",label:"Dự kiến / chưa đến ngày"}]}/>
           </label>
           </MobileFilters>
+        </div>
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <span role="status">{filtered.length} khoản{everyMonth ? " trong mọi tháng" : " trong tháng"}{query || category !== "all" || status !== "all" ? ` · tổng ${formatMoney(filtered.reduce((sum, tx) => sum + tx.amount, 0))}` : ""}</span>
+          <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
+            <input type="checkbox" className="size-4 accent-emerald-600" checked={everyMonth} onChange={(event) => setEveryMonth(event.target.checked)} />Tìm mọi tháng
+          </label>
         </div>
         <TransactionList
           rows={paging.visible}

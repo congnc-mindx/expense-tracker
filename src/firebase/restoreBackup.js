@@ -1,4 +1,4 @@
-import { collection, doc, getDocs, writeBatch } from "firebase/firestore";
+import { collection, doc, getDocsFromServer, writeBatch } from "firebase/firestore";
 import { db } from "./client.js";
 
 import { RESTORE_COLLECTIONS } from "../utils/backupValidation.js";
@@ -11,7 +11,7 @@ export async function prepareRestore(uid, validated) {
   if (!uid || !db) throw new Error("Chưa có quyền truy cập Firebase.");
   const missing = {}; const existing = {}; let additions = 0; let conflicts = 0;
   for (const name of RESTORE_COLLECTIONS) {
-    const snapshot = await getDocs(collection(db, "users", uid, name));
+    const snapshot = await getDocsFromServer(collection(db, "users", uid, name));
     existing[name] = new Set(snapshot.docs.map((d) => d.id));
     missing[name] = validated.collections[name].filter((r) => !existing[name].has(r.id));
     additions += missing[name].length;
@@ -43,6 +43,6 @@ export async function applyRestore(uid, prepared, overwrite = false) {
     await flush();
     return { written, skipped: overwrite ? 0 : prepared.conflicts };
   } catch (error) {
-    throw new Error(`Khôi phục gián đoạn sau ${written} bản ghi. Kiểm tra dữ liệu rồi thử lại. ${error.message || ""}`);
+    throw new Error(`Khôi phục gián đoạn sau ${written} bản ghi. Kiểm tra dữ liệu rồi thử lại. ${error.message || ""}`, { cause: error });
   }
 }

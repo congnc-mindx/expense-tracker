@@ -5,6 +5,7 @@ import useModalDialog from "../common/useModalDialog";
 import { useCategories } from "../../context/CategoryContext";
 import { formatVndAsThousands, parseThousandsToVnd, sanitizeThousandsInput } from "../../utils/moneyInput";
 import { recurringType, validateRecurringRule } from "../../utils/recurringExpenses";
+import { recurringStart } from "../../utils/recurringRevision";
 import { button, input, primary } from "../finance/ui";
 
 /** Used only for editing existing recurring rules. Creating new rules uses TransactionModal. */
@@ -12,7 +13,7 @@ export default function RecurringRuleDialog({ rule, month, onSave, onClose }) {
   const categories = useCategories();
   const type = recurringType(rule);
   const [draft, setDraft] = useState(() => ({ title: "", category: categories[type].find(c => !c.locked && !c.hidden)?.id || "",
-    day: 1, startMonth: month, endMonth: "", note: "", active: true, ...rule, type }));
+    day: 1, startMonth: month, endMonth: "", note: "", active: true, ...rule, ...(rule ? { startMonth: recurringStart(rule) } : {}), type }));
   const [amountText, setAmountText] = useState(() => rule ? formatVndAsThousands(rule.amount) : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -28,9 +29,9 @@ export default function RecurringRuleDialog({ rule, month, onSave, onClose }) {
   }
   return <dialog ref={dialog.ref} onCancel={dialog.onCancel} aria-labelledby="recurring-title" className="fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-xl overflow-visible rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/70 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
     <form onSubmit={submit} className="grid max-h-[92dvh] gap-4 overflow-y-auto p-5 sm:p-6">
-      <div className="flex items-center justify-between gap-3"><div><h2 id="recurring-title" className="text-xl font-extrabold">Sửa khoản {type === "income" ? "thu" : "chi"} định kỳ</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Chỉ thay đổi những kỳ chưa ghi nhận.</p></div><button type="button" className={`${button} !min-h-9 !px-3`} disabled={busy} onClick={onClose}>✕</button></div>
+      <div className="flex items-center justify-between gap-3"><div><h2 id="recurring-title" className="text-xl font-extrabold">Sửa khoản {type === "income" ? "thu" : "chi"} định kỳ</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Số tiền, danh mục, ngày: áp dụng từ tháng này. Tháng bắt đầu/dừng: áp dụng cả các tháng trước.</p></div><button type="button" className={`${button} !min-h-9 !px-3`} disabled={busy} onClick={onClose}>✕</button></div>
       <fieldset disabled={busy} className="grid gap-3">
-        <label className="grid gap-1.5 text-sm font-semibold">Tên khoản định kỳ<input autoFocus required maxLength={100} className={input} placeholder="VD: YouTube Premium, tiền lương" value={draft.title} onChange={e => change("title", e.target.value)}/></label>
+        <label className="grid gap-1.5 text-sm font-semibold">Tên khoản định kỳ<input data-autofocus required maxLength={100} className={input} placeholder="VD: YouTube Premium, tiền lương" value={draft.title} onChange={e => change("title", e.target.value)}/></label>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1.5 text-sm font-semibold"><span>Số tiền <span className="font-normal text-slate-500">(nghìn đồng)</span></span><input required inputMode="decimal" className={input} placeholder="0" value={amountText} onChange={e => setAmountText(sanitizeThousandsInput(e.target.value))}/><MoneyEquivalent value={amountText} allowZero={false}/></label>
           <label className="grid gap-1.5 text-sm font-semibold">Ngày trong tháng<input type="number" min="1" max="31" required className={input} value={draft.day} onChange={e => change("day", Number(e.target.value))}/></label>

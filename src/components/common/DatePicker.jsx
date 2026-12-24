@@ -66,7 +66,7 @@ export default function DatePicker({ value, onChange, label = "Chọn ngày", di
             </div>
             <button type="button" className={SMALL_BUTTON} aria-label="Tháng sau" disabled={year === MAX_YEAR && month === 12} onClick={() => moveMonth(1)}>›</button>
           </div>
-          <div className="grid grid-cols-7 gap-0.5 border-b border-slate-100 pb-1 text-center text-[11px] font-bold text-slate-400 dark:border-slate-700">
+          <div className="grid grid-cols-7 gap-0.5 border-b border-slate-100 pb-1 text-center text-[11px] font-bold text-slate-500 dark:border-slate-700">
             {WEEKDAYS.map((day) => <span key={day} className="py-1">{day}</span>)}
           </div>
           <div className="mt-1 grid grid-cols-7 gap-0.5">
@@ -78,7 +78,7 @@ export default function DatePicker({ value, onChange, label = "Chọn ngày", di
               const isToday = date === today;
               return <button key={date} type="button" aria-label={`Ngày ${day} tháng ${month} năm ${year}`} aria-pressed={selected}
                 onClick={() => choose(date)}
-                className={`h-9 rounded-lg text-sm tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600 ${selected ? "bg-emerald-600 font-extrabold text-white" : isToday ? "bg-emerald-50 font-extrabold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300" : "hover:bg-slate-100 dark:hover:bg-slate-700"}`}>
+                className={`h-9 rounded-lg text-sm tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600 ${selected ? "bg-emerald-700 font-extrabold text-white" : isToday ? "bg-emerald-50 font-extrabold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300" : "hover:bg-slate-100 dark:hover:bg-slate-700"}`}>
                 {day}
               </button>;
             })}
@@ -92,7 +92,7 @@ export default function DatePicker({ value, onChange, label = "Chọn ngày", di
           <div className="mb-3 flex items-center justify-between gap-2 px-2"><strong className="text-sm">Chọn tháng {year}</strong><button type="button" className={SMALL_BUTTON} aria-label="Quay lại lịch" onClick={() => setScreen("days")}>×</button></div>
           <div className="grid grid-cols-4 gap-2">
             {MONTHS.map((label, index) => <button type="button" key={label} onClick={() => {setView(`${year}-${pad(index+1)}`);setScreen("days");}}
-              className={`min-h-11 rounded-xl text-sm font-bold transition-colors ${month === index+1 ? "bg-emerald-600 text-white" : "bg-slate-50 hover:bg-emerald-50 dark:bg-slate-700 dark:hover:bg-slate-600"}`}>{label}</button>)}
+              className={`min-h-11 rounded-xl text-sm font-bold transition-colors ${month === index+1 ? "bg-emerald-700 text-white" : "bg-slate-50 hover:bg-emerald-50 dark:bg-slate-700 dark:hover:bg-slate-600"}`}>{label}</button>)}
           </div>
         </>}
         {screen === "years" && <div className="grid gap-3">

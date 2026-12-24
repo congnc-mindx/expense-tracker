@@ -71,7 +71,7 @@ export default function FinanceLayout({ page, onNavigate, month, onMonthChange, 
   const go = (id) => { onNavigate(id); setMoreOpen(false); };
   const actions = { notifications, onNotificationSelect, dark, onThemeChange, onSignOut, signingOut, email: user?.email };
   const navigation = <nav className="grid gap-1.5">{NAV.map(([id, itemLabel]) => <button key={id} type="button" onClick={() => go(id)} aria-current={page === id ? "page" : undefined}
-      className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-4 py-2.5 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600 ${page === id ? "bg-emerald-600 text-white shadow-sm shadow-emerald-800/10" : "text-[#45624c] hover:bg-[#e8f4eb] dark:text-slate-300 dark:hover:bg-slate-800"}`}>
+      className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-4 py-2.5 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600 ${page === id ? "bg-emerald-700 text-white shadow-sm shadow-emerald-800/10" : "text-[#45624c] hover:bg-[#e8f4eb] dark:text-slate-300 dark:hover:bg-slate-800"}`}>
       <NavIcon name={id} size={20} className="shrink-0" /><span className="truncate">{itemLabel}</span>
     </button>)}</nav>;
   const moreActive = !TABS.includes(page);

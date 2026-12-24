@@ -1,13 +1,13 @@
-import { collection, getDocs } from "firebase/firestore";
+import { collection, getDocsFromServer } from "firebase/firestore";
 import { db } from "./client";
 
 const COLLECTIONS = ["transactions", "budgets", "yearPlans", "socialEntries", "plans", "preferences", "debts"];
 
-/** Export a user-owned offline snapshot. No legacy localStorage migration. */
+/** Reads the server, never the device cache: a backup must be complete or fail. */
 export async function exportBackup(uid) {
   const collections = {};
   for (const name of COLLECTIONS) {
-    const snapshot = await getDocs(collection(db, "users", uid, name));
+    const snapshot = await getDocsFromServer(collection(db, "users", uid, name));
     collections[name] = snapshot.docs.map((document) => ({ ...document.data(), id: document.id }));
   }
   return { app: "zWhisFlow", version: 2, exportedAt: new Date().toISOString(), collections };

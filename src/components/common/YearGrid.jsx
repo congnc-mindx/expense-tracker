@@ -22,7 +22,7 @@ export default function YearGrid({ selected, pageStart, onPageChange, onSelect }
     </div>
     <div className="grid grid-cols-2 gap-2">
       {Array.from({length: PAGE_SIZE}, (_,i)=>safeStart+i).map((year) => <button type="button" key={year} disabled={year>MAX_YEAR} aria-pressed={year===Number(selected)}
-        onClick={() => onSelect(year)} className={`min-h-12 rounded-xl text-base font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:opacity-25 ${year===Number(selected) ? "bg-emerald-600 text-white" : "bg-slate-50 hover:bg-emerald-50 dark:bg-slate-700/60 dark:hover:bg-slate-700"}`}>
+        onClick={() => onSelect(year)} className={`min-h-12 rounded-xl text-base font-semibold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:opacity-25 ${year===Number(selected) ? "bg-emerald-700 text-white" : "bg-slate-50 hover:bg-emerald-50 dark:bg-slate-700/60 dark:hover:bg-slate-700"}`}>
         {year}
       </button>)}
     </div>

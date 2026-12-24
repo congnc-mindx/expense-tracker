@@ -28,7 +28,7 @@ function ConfirmSurface({ request, finish }) {
           </div>
         </div>
         <div className="mt-6 flex flex-wrap justify-end gap-2">
-          <button type="button" className={button} onClick={() => finish(false)}>Hủy</button>
+          <button type="button" className={button} onClick={() => finish(false)}>{request.cancelLabel || "Hủy"}</button>
           <button type="button" autoFocus className={request.destructive ? "inline-flex min-h-11 items-center justify-center rounded-xl bg-rose-600 px-5 py-2 text-sm font-bold text-white hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-rose-500" : primary} onClick={() => finish(true)}>{request.confirmLabel || "Xác nhận"}</button>
         </div>
       </div>

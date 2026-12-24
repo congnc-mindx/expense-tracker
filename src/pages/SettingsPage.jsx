@@ -15,13 +15,13 @@ export default function SettingsPage({ user, categoryConfig, onSaveCategories, u
   const active = sections.find((item) => item.id === section);
   return (
     <div className="grid min-w-0 gap-5">
-      <nav aria-label="Các mục cài đặt" className="grid min-w-0 gap-2 rounded-2xl border border-[#dce9df] bg-white p-2 dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-3">
+      <nav aria-label="Các mục cài đặt" className="grid min-w-0 grid-cols-3 gap-1 rounded-2xl border border-[#dce9df] bg-white p-1.5 dark:border-slate-800 dark:bg-slate-900 sm:gap-2 sm:p-2">
         {sections.filter((item) => item.id !== "integrations" || mindx).map((item) => (
           <button key={item.id} type="button" aria-current={section === item.id ? "page" : undefined}
-            className={`min-w-0 rounded-xl px-4 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 ${section === item.id ? "bg-emerald-600 text-white shadow-sm" : "text-slate-700 hover:bg-emerald-50 dark:text-slate-200 dark:hover:bg-slate-800"}`}
+            className={`min-w-0 rounded-xl px-2 py-2.5 text-center sm:px-4 sm:py-3 sm:text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 ${section === item.id ? "bg-emerald-700 text-white shadow-sm" : "text-slate-700 hover:bg-emerald-50 dark:text-slate-200 dark:hover:bg-slate-800"}`}
             onClick={() => setSection(item.id)}>
-            <span className="block text-sm font-bold">{item.label}</span>
-            <span className={`mt-0.5 block text-xs ${section === item.id ? "text-emerald-50" : "text-slate-500 dark:text-slate-400"}`}>{item.description}</span>
+            <span className="block text-xs font-bold sm:text-sm">{item.label}</span>
+            <span className={`mt-0.5 hidden text-xs sm:block ${section === item.id ? "text-emerald-50" : "text-slate-500 dark:text-slate-400"}`}>{item.description}</span>
           </button>
         ))}
       </nav>

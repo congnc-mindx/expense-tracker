@@ -3,7 +3,7 @@ import { button, primary, muted } from "./ui";
 import RecurringManager from "../recurring/RecurringManager";
 
 /** One destination for both income and expense, using the existing ledger CRUD. */
-export default function TransactionsWorkspace({ type, onTypeChange, month, rows, onEdit, onDelete, onSocialNavigate, recurringRules = [], recurringActions, onRecurringPayment, onCreateRecurring, mindx, uid, transactions = [], incomeCategoryId = "mindx" }) {
+export default function TransactionsWorkspace({ type, onTypeChange, month, rows, allRows, onEdit, onDelete, onSocialNavigate, recurringRules = [], recurringActions, onRecurringPayment, onCreateRecurring }) {
   return (
     <div className="grid min-w-0 gap-3 sm:gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -29,7 +29,7 @@ export default function TransactionsWorkspace({ type, onTypeChange, month, rows,
           onRemove={recurringActions.remove} onToggle={recurringActions.toggle} onCreate={onCreateRecurring}
           busy={recurringActions.busy} error={recurringActions.error} />
           : <div className="grid gap-4">
-            <TransactionsPage key={`${type}:${month}`} type={type} rows={rows} onEdit={onEdit}
+            <TransactionsPage key={`${type}:${month}`} type={type} rows={rows} allRows={allRows} onEdit={onEdit}
               onDelete={onDelete} onSocialNavigate={onSocialNavigate} onRecurringPayment={onRecurringPayment} />
           </div>}
       </div>

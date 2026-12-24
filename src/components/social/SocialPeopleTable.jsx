@@ -8,10 +8,11 @@ function DirectionSummary({ entries, direction, occasion }) {
   const incoming = direction === "received";
   return (
     <div className="min-w-0 space-y-1.5">
-      <p className={`text-base font-extrabold tabular-nums ${summary.total ? (incoming ? "text-emerald-700 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400") : "text-slate-400 dark:text-slate-500"}`}>
+      <p className={`text-base font-extrabold tabular-nums ${summary.total ? (incoming ? "text-emerald-700 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400") : "text-slate-500 dark:text-slate-400"}`}>
         {summary.total ? formatMoney(summary.total) : "—"}
       </p>
-      <OverflowOccasions occasions={summary.occasions} />
+      <p className="text-xs text-slate-600 dark:text-slate-300 sm:hidden">{summary.occasions.map((item) => item.label).join(", ")}</p>
+      <div className="max-sm:hidden"><OverflowOccasions occasions={summary.occasions} /></div>
     </div>
   );
 }
@@ -47,7 +48,7 @@ export default function SocialPeopleTable({ people, occasion, onSelect }) {
               <p className="text-base font-bold text-emerald-700 dark:text-emerald-400">{person.name}</p>
               <p className={`mt-0.5 text-sm ${muted}`}>{person.group}</p>
             </div>
-            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="mt-3 grid grid-cols-2 gap-2">
               <div className="min-w-0 rounded-xl bg-amber-50/70 p-3 dark:bg-amber-950/20">
                 <p className="mb-1.5 text-xs font-bold text-amber-700 dark:text-amber-300">Mình gửi</p>
                 <DirectionSummary entries={person.entries} direction="given" occasion={occasion} />

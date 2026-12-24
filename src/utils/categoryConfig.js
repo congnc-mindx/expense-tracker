@@ -40,7 +40,7 @@ export function resolveCategoryConfig(saved) {
       income: (saved.income || []).some((c) => c.id === AUTO_INCOME.id) ? saved.income : [...(saved.income || []), AUTO_INCOME],
     };
     return validateCategoryConfig(incoming);
-  } catch { return fallback; }
+  } catch { return { ...fallback, recovered: true }; }
 }
 export function categoryById(config, id) {
   return [...config.expense, ...config.income].find((c) => c.id === id) || { id, name: "Danh mục cũ", icon: "•", type: "expense", groupId: "other", hidden: true };

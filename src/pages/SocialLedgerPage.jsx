@@ -6,6 +6,7 @@ import { filterSocialPeople } from "../utils/socialView";
 import { formatMoney } from "../utils/money";
 import { panel, input, muted } from "../components/finance/ui";
 import SocialEntryModal from "../components/social/SocialEntryModal";
+import SocialQuickEntry from "../components/social/SocialQuickEntry";
 import SocialHistoryDialog from "../components/social/SocialHistoryDialog";
 import SocialPeopleTable from "../components/social/SocialPeopleTable";
 import useIncrementalList from "../components/common/useIncrementalList";
@@ -18,10 +19,11 @@ export default function SocialLedgerPage({ store, addSignal = 0 }) {
   const [groupFilter, setGroupFilter] = useState("");
   const [occasionFilter, setOccasionFilter] = useState("");
   const [entryModal, setEntryModal] = useState(null);
+  const [quickEntry, setQuickEntry] = useState(false);
   const [selected, setSelected] = useState(null);
   const previousAddSignal = useRef(addSignal);
   useEffect(() => {
-    if (addSignal !== previousAddSignal.current) setEntryModal({});
+    if (addSignal !== previousAddSignal.current) setQuickEntry(true);
     previousAddSignal.current = addSignal;
   }, [addSignal]);
 
@@ -32,15 +34,13 @@ export default function SocialLedgerPage({ store, addSignal = 0 }) {
     [people, search, groupFilter, occasionFilter],
   );
   const paging = useIncrementalList(filtered, [search,groupFilter,occasionFilter], 10, 5);
-  const visibleEntryCount = filtered.reduce((total, person) =>
-    total + person.entries.filter((entry) => !occasionFilter || entry.occasion === occasionFilter).length, 0,
-  );
+  const visibleEntries = filtered.flatMap((person) => person.entries.filter((entry) => !occasionFilter || entry.occasion === occasionFilter));
   const activePerson = people.find((person) => person.key === selected);
 
-  async function saveEntry(data, id) {
+  async function saveEntry(data, id, isNew = false) {
     if (store.loading || store.error) throw new Error(store.error || "Dữ liệu chưa tải xong.");
-    const original = id ? store.rows.find((row) => row.id === id) : null;
-    if (id && !original) throw new Error("Khoản ghi đã bị xóa.");
+    const original = id && !isNew ? store.rows.find((row) => row.id === id) : null;
+    if (id && !isNew && !original) throw new Error("Khoản ghi đã bị xóa.");
     await store.save(id || crypto.randomUUID(), { ...data, createdAt: original?.createdAt || Date.now(), updatedAt: Date.now() });
   }
 
@@ -55,12 +55,13 @@ export default function SocialLedgerPage({ store, addSignal = 0 }) {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {[
           ["Số người liên hệ", String(people.length), "text-slate-800 dark:text-slate-100"],
-          ["Mình đã gửi", formatMoney(sum(store.rows, "given")), "text-amber-600 dark:text-amber-400"],
-          ["Họ đã gửi", formatMoney(sum(store.rows, "received")), "text-emerald-700 dark:text-emerald-400"],
-        ].map(([label, value, color]) => (
+          ["Mình đã gửi", formatMoney(sum(store.rows, "given")), "text-amber-600 dark:text-amber-400", "Đã tính vào chi"],
+          ["Họ đã gửi", formatMoney(sum(store.rows, "received")), "text-emerald-700 dark:text-emerald-400", "Không tính vào thu nhập"],
+        ].map(([label, value, color, hint]) => (
           <section key={label} className={`${panel} !p-4 first:col-span-2 sm:!p-6 sm:first:col-span-1`}>
             <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{label}</p>
             <p className={`mt-1 break-words text-lg font-extrabold tabular-nums sm:mt-2 sm:text-2xl ${color}`}>{value}</p>
+            {hint && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{hint}</p>}
           </section>
         ))}
       </div>
@@ -78,8 +79,8 @@ export default function SocialLedgerPage({ store, addSignal = 0 }) {
           </label>
           </MobileFilters>
         </div>
-        <p className={`mb-4 text-sm ${muted}`}>{filtered.length} người · {visibleEntryCount} khoản phù hợp</p>
-        {store.loading ? <p className={muted}>Đang tải sổ mừng từ Firebase…</p> :
+        <p className={`mb-4 text-sm ${muted}`}>{filtered.length} người · {visibleEntries.length} khoản phù hợp{search || groupFilter || occasionFilter ? ` · Họ gửi ${formatMoney(sum(visibleEntries, "received"))} · Mình gửi ${formatMoney(sum(visibleEntries, "given"))}` : ""}</p>
+        {store.loading ? <p className={muted}>Đang tải sổ mừng…</p> :
           <>
             <SocialPeopleTable people={paging.visible} occasion={occasionFilter} onSelect={setSelected} />
             <LoadMoreButton remaining={paging.remaining} batch={10} onClick={paging.loadMore} noun="người" />
@@ -94,6 +95,10 @@ export default function SocialLedgerPage({ store, addSignal = 0 }) {
           onEdit={(entry) => { setEntryModal({ entry }); setSelected(null); }}
           onDelete={removeEntry}
         />
+      )}
+      {quickEntry && (
+        <SocialQuickEntry rows={store.rows} people={people} groups={groups} onSave={saveEntry} onDelete={removeEntry}
+          onDetail={(seed) => { setQuickEntry(false); setEntryModal({ seed }); }} onClose={() => setQuickEntry(false)} />
       )}
       {entryModal && (
         <SocialEntryModal

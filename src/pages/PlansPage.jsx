@@ -23,7 +23,7 @@ function PlanCard({ plan, busy, onView, onEdit, onToggleCompleted, onToggleTask 
   const ready = !completed && progress.remaining === 0;
   return <article className={`${panel} flex min-w-0 flex-col gap-3.5 ${completed ? "opacity-80" : ""}`}>
     <button type="button" className="flex min-w-0 items-start gap-3 text-left focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-emerald-600" onClick={() => onView(plan)}>
-      <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-xl text-xl ${completed ? "bg-emerald-600 text-white" : "bg-[#eef6ef] text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"}`}>{completed ? "✓" : category.icon}</span>
+      <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-xl text-xl ${completed ? "bg-emerald-700 text-white" : "bg-[#eef6ef] text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"}`}>{completed ? "✓" : category.icon}</span>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">{category.label}
           {ready && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">Đủ tiền</span>}
@@ -51,7 +51,7 @@ function PlanCard({ plan, busy, onView, onEdit, onToggleCompleted, onToggleTask 
       <p className="text-xs font-bold text-slate-500 dark:text-slate-400">Việc cần làm · {tasks.done}/{tasks.total}</p>
       {plan.tasks.slice(0, 3).map((task) => <label key={task.id} className="flex min-h-9 min-w-0 cursor-pointer items-center gap-2.5 rounded-lg text-sm">
         <input type="checkbox" checked={Boolean(task.done)} disabled={busy || completed} onChange={(event) => onToggleTask(plan, task.id, event.target.checked)} className="size-[18px] shrink-0 accent-emerald-600" />
-        <span className={`min-w-0 flex-1 truncate ${task.done ? "text-slate-400 line-through" : ""}`}>{task.title}</span>
+        <span className={`min-w-0 flex-1 truncate ${task.done ? "text-slate-500 line-through" : ""}`}>{task.title}</span>
         {Number(task.estimatedAmount) > 0 && <span className={`shrink-0 text-xs tabular-nums ${task.done ? "font-semibold text-emerald-700 dark:text-emerald-400" : "text-slate-500 dark:text-slate-400"}`}>{formatMoney(Number(task.estimatedAmount))}</span>}
       </label>)}
       {plan.tasks.length > 3 && <button type="button" className="text-left text-xs font-semibold text-emerald-700 hover:underline dark:text-emerald-400" onClick={() => onView(plan)}>+{plan.tasks.length - 3} việc khác</button>}
@@ -112,7 +112,7 @@ export default function PlansPage({ store, addSignal = 0 }) {
   }
 
   async function savePlan(next, id) {
-    if (store.loading || store.error) throw new Error(store.error || "Firebase chưa tải xong.");
+    if (store.loading || store.error) throw new Error(store.error || "Kế hoạch chưa tải xong.");
     const original = id ? store.rows.find((item) => item.id === id) : null;
     if (id && !original) throw new Error("Kế hoạch không còn tồn tại.");
     const doc = planDocument(next, original);

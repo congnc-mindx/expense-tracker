@@ -35,6 +35,7 @@ export default function BudgetPage({ budget, rows, onSave, inherited = false, so
   const canConfigure = expense.filter((cat) => !cat.hidden && !cat.locked);
   const notConfigured = canConfigure.filter((cat) => !(Number(limits[cat.id]) > 0))
     .sort((a, b) => (expensesByCategory[b.id] || 0) - (expensesByCategory[a.id] || 0));
+  const limitsTotal = configured.reduce((sum, cat) => sum + cat.amount, 0);
   const left = total - spent;
   const overBudget = total > 0 && spent > total;
 
@@ -42,8 +43,7 @@ export default function BudgetPage({ budget, rows, onSave, inherited = false, so
     // Validate at the UI boundary. Cloud budgets are still integer VND.
     const next = budgetWithLimit(budget, { categoryId, amount });
     setBusy(true); setError(""); setMessage("");
-    try { await onSave(next); setMessage("Đã lưu hạn mức tháng này lên Firebase."); }
-    catch (reason) { throw reason; }
+    try { await onSave(next); setMessage("Đã lưu hạn mức từ tháng này."); }
     finally { setBusy(false); }
   }
 
@@ -73,10 +73,10 @@ export default function BudgetPage({ budget, rows, onSave, inherited = false, so
           {total > 0 ? "Sửa ngân sách" : "+ Đặt ngân sách"}
         </button>
       </div>
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-xl bg-[#f4f8f5] p-4 dark:bg-slate-950/50"><p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Ngân sách</p><p className="mt-2 break-words text-lg font-extrabold tabular-nums">{formatMoney(total)}</p></div>
-        <div className="rounded-xl bg-[#f4f8f5] p-4 dark:bg-slate-950/50"><p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Đã chi</p><p className="mt-2 break-words text-lg font-extrabold tabular-nums">{formatMoney(spent)}</p></div>
-        <div className="rounded-xl bg-[#f4f8f5] p-4 dark:bg-slate-950/50"><p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{overBudget ? "Vượt ngân sách" : "Còn có thể chi"}</p>
+      <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-6 sm:grid-cols-3 sm:gap-3">
+        <div className="rounded-xl bg-[#f4f8f5] p-4 max-sm:hidden dark:bg-slate-950/50"><p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Ngân sách</p><p className="mt-2 break-words text-lg font-extrabold tabular-nums">{formatMoney(total)}</p></div>
+        <div className="rounded-xl bg-[#f4f8f5] p-3 sm:p-4 dark:bg-slate-950/50"><p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Đã chi</p><p className="mt-2 break-words text-lg font-extrabold tabular-nums">{formatMoney(spent)}</p></div>
+        <div className="rounded-xl bg-[#f4f8f5] p-3 sm:p-4 dark:bg-slate-950/50"><p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{overBudget ? "Vượt ngân sách" : "Còn có thể chi"}</p>
           <p className={`mt-2 break-words text-lg font-extrabold tabular-nums ${overBudget ? "text-rose-600 dark:text-rose-400" : "text-emerald-700 dark:text-emerald-400"}`}>{total > 0 ? formatMoney(Math.abs(left)) : "—"}</p></div>
       </div>
       <div className="mt-5"><BudgetProgressBar spent={spent} limit={total} title="Tiến độ ngân sách chung" large /></div>
@@ -91,6 +91,7 @@ export default function BudgetPage({ budget, rows, onSave, inherited = false, so
           <p className={`mt-1 ${muted}`}>Chỉ hiển thị danh mục đã đặt hạn mức. Các hạn mức riêng nằm trong ngân sách chung, không cộng thêm vào tổng.</p></div>
         <button type="button" className={primary} disabled={busy || !notConfigured.length} onClick={() => setEditor({ mode: "category" })}>+ Thêm hạn mức</button>
       </div>
+      {total > 0 && limitsTotal > total && <p role="status" className="mb-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">Các hạn mức riêng cộng lại {formatMoney(limitsTotal)}, cao hơn ngân sách chung {formatMoney(limitsTotal - total)}.</p>}
       {configured.length ? <div className="divide-y divide-[#e8eee9] dark:divide-slate-800">
         {configured.map((cat) => <article key={cat.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2.5 py-3.5 first:pt-0 last:pb-0 md:grid-cols-[minmax(0,1fr)_minmax(180px,1.2fr)_auto] md:gap-5 md:py-4">
           <div className="flex min-w-0 items-center gap-3">

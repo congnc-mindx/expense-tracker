@@ -71,7 +71,7 @@ export default function TransactionList({ rows, onEdit, onDelete, onSocialNaviga
               : <div className={rowClass}>{content}</div>}
             {tx.virtual && !(tx.origin === "mindx" || tx.autoAccrued) && <div className="flex w-full justify-end sm:w-auto">
               <button type="button" className={`${button} !min-h-9 !text-xs`} disabled={paying===tx.id || tx.date>localDate() || !onRecurringPayment} onClick={()=>pay(tx)}
-                title={tx.date>localDate()?"Chỉ ghi nhận khi đến hạn":"Ghi khoản thu/chi thực tế vào Firebase"}>
+                title={tx.date>localDate()?"Chỉ ghi nhận khi đến hạn":"Ghi khoản thu/chi thực tế"}>
                 {paying===tx.id ? "Đang lưu…" : tx.date>localDate() ? "Chưa đến hạn" : tx.type === "income" ? "Ghi đã nhận" : "Ghi đã chi"}
               </button>
             </div>}
@@ -84,7 +84,7 @@ export default function TransactionList({ rows, onEdit, onDelete, onSocialNaviga
             ) : (
               <div className="flex shrink-0 gap-2">
                 <button type="button" className={`${button} max-sm:!hidden`} tabIndex={-1} aria-hidden="true" onClick={() => onEdit(tx)}>Sửa</button>
-                <button type="button" className={`${button} !size-10 !min-h-10 !p-0 text-slate-400 hover:!text-rose-600 sm:!size-auto sm:!min-h-11 sm:!px-4 sm:text-slate-700 dark:sm:text-slate-200`}
+                <button type="button" className={`${button} !size-10 !min-h-10 !p-0 text-slate-500 hover:!text-rose-600 sm:!size-auto sm:!min-h-11 sm:!px-4 sm:text-slate-700 dark:sm:text-slate-200`}
                   aria-label={`Xóa ${tx.note || category.name}`} title="Xóa"
                   onClick={() => { setPending(tx.id); setError(""); }}>
                   <NavIcon name="trash" size={18} className="sm:hidden" /><span className="hidden sm:inline">Xóa</span>

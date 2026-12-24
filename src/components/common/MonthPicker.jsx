@@ -57,7 +57,7 @@ export default function MonthPicker({ value, onChange, className = "" }) {
           </div>
           <div className="grid grid-cols-3 gap-2">
             {MONTHS.map((label, index) => <button type="button" key={label} aria-pressed={year === Number(value.slice(0, 4)) && month === index + 1} onClick={() => select(index + 1)}
-              className={`min-h-11 rounded-xl text-sm font-semibold transition-colors ${year === Number(value.slice(0, 4)) && month === index + 1 ? "bg-emerald-600 text-white" : "bg-slate-50 hover:bg-emerald-50 dark:bg-slate-700/60 dark:hover:bg-slate-700"}`}>{label}</button>)}
+              className={`min-h-11 rounded-xl text-sm font-semibold transition-colors ${year === Number(value.slice(0, 4)) && month === index + 1 ? "bg-emerald-700 text-white" : "bg-slate-50 hover:bg-emerald-50 dark:bg-slate-700/60 dark:hover:bg-slate-700"}`}>{label}</button>)}
           </div>
         </>}
       </div>

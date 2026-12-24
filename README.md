@@ -1,45 +1,33 @@
-# zWhisFlow — ReactJS + Firebase V5
+# zWhisFlow
 
-Ứng dụng quản lý tài chính cá nhân bằng JavaScript/React + Vite + Firebase Authentication/Firestore.
+Quản lý tài chính cá nhân: React + Vite + Firebase (Authentication, Firestore). Cài được lên màn hình chính và dùng được khi mất mạng.
 
-## Cài đặt và chạy
-
-1. Sao lưu project hiện tại. Giữ nguyên `.env.local`, `.git` và toàn bộ dữ liệu Firebase trên cloud.
-2. **Xóa thư mục `src` cũ**, thay bằng nguyên thư mục `src` trong ZIP này. Không dùng Merge.
-3. Ghi đè `index.html`, `vite.config.js`, `package.json`, `public/`, `tests/` cùng các file cấu hình trong ZIP.
-4. Chạy:
+## Chạy trên máy
 
 ```bash
-npm install
-npm run test:logic
-npm run build
+npm install            # cần file .env chứa các biến VITE_* (danh sách trong .github/workflows/deploy.yml)
 npm run dev
 ```
 
-Để deploy Github Pages (`expense-tracker` vẫn là tên repository, không phải tên thương hiệu):
+`npm run check` chạy lint, kiểm thử và build. Nên chạy trước khi đẩy code.
 
-```bash
-npm run deploy
-```
+## Deploy
 
-Vào Repository → Settings → Pages → `gh-pages / (root)`. `vite.config.js` dùng base `/expense-tracker/`; nếu repo của bạn có tên khác, sửa `base` cho khớp.
+Đẩy lên `main` là GitHub Actions tự kiểm thử, build và đưa lên GitHub Pages (Settings > Pages > Source: **GitHub Actions**). Các biến `VITE_*` khai báo ở Settings > Secrets and variables > Actions. Nếu đổi tên repository, sửa `base` trong `vite.config.js`.
 
-## Kết nối Firebase
+Deploy web **không** publish Firestore Rules. Rules được sửa trực tiếp trong Firebase Console > Firestore > Rules.
 
-`VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`, ... được đọc từ `.env.local`. Các biến này không nằm trong ZIP. Bật Email/Password ở Firebase Authentication và publish Security Rules trong `firestore.rules`. `npm run deploy` chỉ đẩy website, **không** tự publish Firestore Rules.
+## Quy tắc tính tiền
 
-## Quy tắc thu chi / sổ mừng
+- **Khoản chi** tính vào tháng của nó ngay từ đầu tháng, kể cả khi ngày chi chưa tới. **Khoản thu** chỉ tính từ đúng ngày nhận.
+- **Chi định kỳ** tự cộng mỗi tháng, không tạo bản ghi. **Thu định kỳ** phải bấm “Ghi đã nhận”; chuông thông báo nhắc khi đến hạn.
+- **Lịch định kỳ**: đổi số tiền, danh mục, tạm dừng chỉ áp dụng từ tháng hiện tại; đổi tháng bắt đầu/dừng áp dụng cả quá khứ.
+- **Sổ mừng**: “Mình gửi” tính vào chi; “Họ gửi” chỉ để ghi nhớ, không tính vào thu nhập. Đọc trực tiếp từ `socialEntries`, không nhân đôi giao dịch.
+- **Mẫu nhập nhanh**: lưu ở `preferences/quickTemplates`; gợi ý tự sinh từ khoản giống nhau từ 3 lần trong 90 ngày.
+- **Sổ nợ**: tiền gốc vay/cho vay và các lần trả không tính vào thu chi.
+- **Lương mindX** (từ 11/2026) tính theo tháng làm việc bằng số dự kiến của Salary Tracker.
+- Ô nhập tiền dùng đơn vị nghìn đồng; Firestore luôn lưu số nguyên VND.
 
-- `Sổ mừng & thăm hỏi` chứa dữ liệu nguồn ở collection `socialEntries`, không tạo bản sao trong collection `transactions`.
-- Khi tổng hợp, “Mình gửi” = chi tiêu; “Họ gửi” = thu nhập của đúng tháng theo ngày ghi nhận; khoản mang ngày tương lai không tính là thực thu/chi cho đến ngày đó.
-- Trên Sổ mừng, tiền được nhập theo **nghìn đồng**: `2000` được hiểu là `2.000.000 đ`. Dữ liệu Firestore luôn lưu **đồng Việt Nam** để đảm bảo tương thích các mục khác.
-- Trên bảng desktop, tiền hiển thị theo **nghìn đồng** để tránh cuộn ngang. Di chuột để thấy tiền đầy đủ.
-- Nếu bạn đã nhập thủ công một khoản thu/chi tương ứng với khoản trong Sổ mừng, hãy xóa bản ghi thủ công đó sau khi đối chiếu để không tính hai lần.
+## Khi mất mạng
 
-## Danh mục
-
-Vào **Cài đặt → Quản lý danh mục** để thêm/đổi tên/ẩn danh mục thu, chi và đổi tên/thêm nhóm chi. Chọn **Lưu thay đổi** để đồng bộ Firestore. Các category ID luôn giữ nguyên; danh mục ẩn vẫn gắn với giao dịch cũ.
-
-## Kiểm thử
-
-`npm run test:logic` kiểm tra xử lý dữ liệu và một số yêu cầu cấu trúc; không thay thế cho kiểm thử giao diện trong trình duyệt. Kiểm tra `npm run build` rồi thử đăng nhập, ghi Sổ mừng, đối chiếu Thu/Chi/Tổng kết trước khi deploy.
+Xem dữ liệu, thêm/sửa/xóa giao dịch, ngân sách, kế hoạch, Sổ mừng: được, tự đồng bộ sau. Sổ nợ, lịch định kỳ, mục tiêu năm, sao lưu/khôi phục: cần mạng. Đăng xuất xóa dữ liệu lưu trên thiết bị.

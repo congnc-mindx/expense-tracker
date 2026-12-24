@@ -1,4 +1,5 @@
 import { doc, runTransaction } from "firebase/firestore";
+import { needsNetwork } from "../../firebase/writes";
 import { db } from "../../firebase/client";
 import { validDate, localDate } from "../../utils/finance";
 import { mindxPaymentId, validSalaryPeriod } from "./periods";
@@ -10,7 +11,7 @@ export async function recordSalaryPayment({ uid, salaryUid, period, row, amount,
   if (!uid || !salaryUid || !db) throw new Error("Tài khoản chưa sẵn sàng.");
   const id = mindxPaymentId(salaryUid, period);
   if (existing.some((item) => item.id === id)) throw new Error("Kỳ lương này đã được ghi nhận. Hãy sửa khoản thu hiện có nếu cần điều chỉnh.");
-  await runTransaction(db, async (transaction) => {
+  await needsNetwork(() => runTransaction(db, async (transaction) => {
     const reference = doc(db, "users", uid, "transactions", id);
     const prior = await transaction.get(reference);
     if (prior.exists()) throw new Error("Kỳ lương đã được ghi nhận ở một phiên khác.");
@@ -20,6 +21,6 @@ export async function recordSalaryPayment({ uid, salaryUid, period, row, amount,
       source: "mindX Salary Tracker", mindxPeriod: period, mindxSourceUid: salaryUid,
       createdAt: Date.now(), updatedAt: Date.now(),
     });
-  });
+  }));
   return id;
 }
