@@ -15,3 +15,13 @@ export function mindxPaymentId(uid, period) {
 export function mindxIncomeRow(items, period) {
   return items.find((item) => item.period === period) || null;
 }
+
+/** Work pay, tax and take-home pay of a period. Exports made before Salary Tracker sent the tax
+ * only hold the work pay, so the same 10% estimate is applied here. */
+export function salaryBreakdown(row) {
+  const whole = (value) => Number.isSafeInteger(value) && value >= 0;
+  const gross = row.expectedIncome;
+  if (whole(row.netIncome) && row.netIncome <= gross) return { gross, tax: gross - row.netIncome, net: row.netIncome };
+  const tax = Math.round(gross * 0.1);
+  return { gross, tax, net: gross - tax };
+}

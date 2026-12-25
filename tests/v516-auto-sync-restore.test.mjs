@@ -47,9 +47,9 @@ test("Lịch định kỳ giữ kỳ cũ sau khi chỉnh hoặc dừng ở kỳ 
 test("Lương mindX lấy đúng tháng công việc, realtime thay đổi không nhân đôi; hóa đơn cũ tránh đếm trùng", () => {
   const rows = mindxSalaryTransactions([salary(12_160_000)], "uid", [], "mindx", "2026-11-01");
   assert.equal(rows[0].date, "2026-11-01");
-  assert.equal(rows[0].amount, 12_160_000);
+  assert.equal(rows[0].amount, 10_944_000);
   assert.equal(rows[0].status, "actual");
-  assert.equal(mindxSalaryTransactions([salary(15_000_000)], "uid", [], "mindx", "2026-11-01")[0].amount, 15_000_000);
+  assert.equal(mindxSalaryTransactions([salary(15_000_000)], "uid", [], "mindx", "2026-11-01")[0].amount, 13_500_000);
   const receipt = { id: "mindx-uid-2026-11", type: "income", mindxPeriod: "2026-11", mindxSourceUid: "uid", amount: 12_000_000, date: "2026-12-20" };
   assert.equal(legacyMindxReceiptsExcluded([receipt], [salary(15_000_000)], "uid").length, 0);
   assert.equal(legacyMindxReceiptsExcluded([receipt], [], "uid").length, 1);
@@ -71,7 +71,7 @@ test("Xuất Excel thống nhất với thu nhập mindX và chi định kỳ t�
   const october = yearly[3 + 9];
   const november = yearly[3 + 10];
   assert.equal(october[1].value, 0);
-  assert.equal(november[1].value, 12_160_000);
+  assert.equal(november[1].value, 10_944_000);
   assert.equal(october[2].value, 2_000_000);
   assert.equal(november[2].value, 2_000_000);
   const movements = sheets.find((sheet) => sheet.name === "Giao dịch").rows;

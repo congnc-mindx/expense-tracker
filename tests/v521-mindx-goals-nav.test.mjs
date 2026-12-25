@@ -18,7 +18,7 @@ test("Lương mindX chỉ bắt đầu từ kỳ 11/2026, giữ đúng tháng c�
   const projections = mindxSalaryTransactions([salary("2026-10", 5_000_000), salary("2026-11", 7_000_000), salary("2026-12", 8_000_000)], "salary-user", [], "mindx", "2026-11-15");
   assert.equal(projections.length, 2);
   assert.deepEqual(projections.map((row) => row.date), ["2026-11-01", "2026-12-01"]);
-  assert.deepEqual(projections.map((row) => row.amount), [7_000_000, 8_000_000]);
+  assert.deepEqual(projections.map((row) => row.amount), [6_300_000, 7_200_000]);
   assert.deepEqual(projections.map((row) => row.status), ["actual", "planned"]);
   assert.equal(projections[0].origin, "mindx");
 });
@@ -38,7 +38,7 @@ test("File Excel cũng không ghi lương đồng bộ trước kỳ 11/2026", (
   assert.deepEqual(salarySheet.rows.slice(1).map((row) => row[0]), ["2026-11"]);
   const annual = sheets.find((sheet) => sheet.name === "Tổng hợp 12 tháng").rows;
   assert.equal(annual[12][1].value, 0); // Oct: index 3 + 9
-  assert.equal(annual[13][1].value, 7_000_000); // Nov: index 3 + 10
+  assert.equal(annual[13][1].value, 6_300_000); // Nov: index 3 + 10
 });
 
 test("Sổ nợ dùng bộ lọc chiều SmartSelect thay vì ba nút cố định", () => {

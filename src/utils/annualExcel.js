@@ -3,7 +3,7 @@ import { planHorizon } from "./planHorizon.js";
 import { isActual } from "./finance.js";
 import { debtBalanceAt, debtPayments } from "./debts.js";
 import { mindxSalaryTransactions, legacyMindxReceiptsExcluded } from "../integrations/mindx/projection.js";
-import { inMindxSyncWindow } from "../integrations/mindx/periods.js";
+import { inMindxSyncWindow, salaryBreakdown } from "../integrations/mindx/periods.js";
 import { automaticRecurringExpenses } from "./automaticLedger.js";
 import { socialLedgerTransactions } from "./socialAccounting.js";
 import { resolveMonthlyBudget } from "./budgetInheritance.js";
@@ -78,8 +78,8 @@ export function buildAnnualSheets(snapshot, year, salaryRows = [], salaryUid = "
   const yearPlan = yearPlans.find((row) => String(row.id) === String(year));
   const yearGoalRows = [["Tháng", "Mục tiêu thu (VND)", "Mục tiêu tiết kiệm (VND)", "Đã tiết kiệm (VND)"],
     ...Array.from({ length: 12 }, (_, i) => [monthKey(year, i + 1), moneyCell(yearPlan?.months?.[i]?.target || 0), moneyCell(yearPlan?.months?.[i]?.savingsTarget || 0), moneyCell(yearPlan?.months?.[i]?.savings || 0)])];
-  const salary = [["Kỳ mindX", "Dự kiến (VND)", "Công việc xác nhận (VND)", "Đang chờ (VND)", "Sửa lúc"],
-    ...salaryRows.filter((row) => row.period?.startsWith(`${year}-`) && inMindxSyncWindow(row.period)).map((row) => [row.period, moneyCell(row.expectedIncome), moneyCell(row.confirmedWork), moneyCell(row.waitingWork), row.updatedAt ? new Date(row.updatedAt).toISOString() : ""])];
+  const salary = [["Kỳ mindX", "Tiền công (VND)", "Thuế (VND)", "Thực nhận (VND)", "Công việc xác nhận (VND)", "Đang chờ (VND)", "Sửa lúc"],
+    ...salaryRows.filter((row) => row.period?.startsWith(`${year}-`) && inMindxSyncWindow(row.period)).map((row) => ({ ...row, pay: salaryBreakdown(row) })).map((row) => [row.period, moneyCell(row.pay.gross), moneyCell(row.pay.tax), moneyCell(row.pay.net), moneyCell(row.confirmedWork), moneyCell(row.waitingWork), row.updatedAt ? new Date(row.updatedAt).toISOString() : ""])];
   const recurring = [["ID", "Loại", "Tên", "Danh mục", "Số tiền (VND)", "Ngày trong tháng", "Đang hoạt động"],
     ...(preferences.find((row) => row.id === "recurringExpenses")?.items || []).map((row) => [row.id, row.type === "income" ? "Thu" : "Chi", row.title,
       categoryById(config, row.category).name, moneyCell(row.amount), row.dayOfMonth ?? row.day ?? "", row.active === false ? "Không" : "Có"])];
@@ -108,7 +108,7 @@ export function buildAnnualSheets(snapshot, year, salaryRows = [], salaryUid = "
     ["Thu chi", "Khoản Mình gửi trong Sổ mừng được tính vào chi. Khoản Họ gửi chỉ có ở sheet Sổ mừng, không tính vào thu nhập."],
     ["Ngân sách", "Ghi trạng thái kế thừa hiệu lực từng tháng."],
     ["Bản sao lưu đầy đủ", "Nên lưu thêm tệp JSON xuất từ Cài đặt để giữ dữ liệu gốc và phục hồi Firestore khi cần."],
-    ["Lương mindX", "Thu nhập theo tháng công việc phát sinh, tự cập nhật từ Salary Tracker."],
+    ["Lương mindX", "Lương thực nhận sau thuế, theo tháng công việc phát sinh, tự cập nhật từ Salary Tracker."],
     ["Chi định kỳ", "Tự tính từ tháng bắt đầu đến hiện tại, không tạo thêm giao dịch Firestore."],
     ["Sổ nợ", "Tiền gốc vay/cho vay và các lần trả không tự cộng vào thu chi; số còn lại là tại ngày 31/12."],
     ["Không gồm", "Thông tin xác thực, mật khẩu và token đăng nhập."]];
@@ -121,7 +121,7 @@ export function buildAnnualSheets(snapshot, year, salaryRows = [], salaryUid = "
     { name: "Kế hoạch", rows: planRows, moneyColumns: [6, 7] },
     { name: "Đầu việc", rows: taskRows, moneyColumns: [3, 4] },
     { name: "Mục tiêu năm", rows: yearGoalRows, moneyColumns: [2, 3, 4] },
-    { name: "Lương mindX", rows: salary, moneyColumns: [2, 3, 4] },
+    { name: "Lương mindX", rows: salary, moneyColumns: [2, 3, 4, 5, 6] },
     { name: "Định kỳ", rows: recurring, moneyColumns: [5] },
     { name: "Danh mục", rows: categoryRows, moneyColumns: [] },
     { name: "Sổ nợ", rows: debtRows, moneyColumns: [6, 7, 8] },

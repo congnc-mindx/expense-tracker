@@ -1,17 +1,19 @@
-import { inMindxSyncWindow, validSalaryPeriod } from "./periods.js";
+import { inMindxSyncWindow, salaryBreakdown, validSalaryPeriod } from "./periods.js";
 import { localDate } from "../../utils/finance.js";
 
 /** Salary is attributed to its WORK month, regardless of the bank transfer date.
+ * The amount is take-home pay; a tax refund is entered by hand when it arrives.
  * These are read-only projections; no duplicate transaction is written to Firestore.
  */
 export function mindxSalaryTransactions(rows = [], accountUid, _existing = [], category = "mindx", today = localDate()) {
   if (!accountUid) return [];
   return rows.filter(validSalaryPeriod).filter((row) => inMindxSyncWindow(row.period))
     .filter((row) => row.expectedIncome > 0)
+    .map((row) => ({ ...row, pay: salaryBreakdown(row) }))
     .map((row) => ({
       id: `mindx-projection-${accountUid}-${row.period}`,
       type: "income", origin: "mindx", virtual: true, mindxPeriod: row.period,
-      category, amount: row.expectedIncome, date: `${row.period}-01`,
+      category, amount: row.pay.net, grossAmount: row.pay.gross, taxAmount: row.pay.tax, date: `${row.period}-01`,
       status: row.period <= today.slice(0, 7) ? "actual" : "planned",
       note: `Lương mindX tháng ${Number(row.period.slice(5))}/${row.period.slice(0, 4)}`,
       source: "mindX Salary Tracker", updatedAt: row.updatedAt || 0,

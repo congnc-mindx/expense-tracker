@@ -8,7 +8,7 @@ import NavIcon from "./NavIcon";
 
 const tag = "rounded-md px-1.5 py-0.5 text-[11px] font-semibold";
 const TAGS = {
-  mindx: ["Lương mindX, tự đồng bộ", "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"],
+  mindx: ["Tự đồng bộ", "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"],
   recurring: ["Lặp hằng tháng", "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"],
   social: ["Sổ mừng", "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300"],
 };
@@ -52,7 +52,8 @@ export default function TransactionList({ rows, onEdit, onDelete, onSocialNaviga
     const category = getCategoryById(tx.category);
     const title = tx.virtual ? (tx.title || tx.note || category.name) : (tx.note || category.name);
     const editable = !tx.virtual && tx.origin !== "social" && Boolean(onEdit);
-    const subtitle = [compact ? dayHeading(tx.date, today) : null, title !== category.name && category.name, tx.origin !== "social" && !tx.virtual && tx.source].filter(Boolean).join(", ");
+    const subtitle = [compact ? dayHeading(tx.date, today) : null, title !== category.name && category.name, tx.origin !== "social" && !tx.virtual && tx.source,
+      tx.taxAmount > 0 && `đã trừ thuế ${formatMoney(tx.taxAmount)}`].filter(Boolean).join(", ");
     const tags = [TAGS[tx.origin] && (tx.origin === "recurring" && tx.autoAccrued ? ["Định kỳ, tự tính trong tháng", TAGS.recurring[1]] : TAGS[tx.origin]),
       !isActual(tx) && ["Dự kiến", "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300"]].filter(Boolean);
     const content = <>
@@ -60,7 +61,7 @@ export default function TransactionList({ rows, onEdit, onDelete, onSocialNaviga
       <span className="min-w-0 flex-1">
         <span className="line-clamp-2 break-words text-sm font-semibold leading-5">{title}</span>
         {(subtitle || tags.length > 0) && <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
-          {subtitle && <span className="truncate">{subtitle}</span>}
+          {subtitle && <span className="line-clamp-2 min-w-0 break-words">{subtitle}</span>}
           {tags.map(([text, tone]) => <span key={text} className={`${tag} ${tone}`}>{text}</span>)}
         </span>}
       </span>

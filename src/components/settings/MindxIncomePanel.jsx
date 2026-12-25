@@ -4,8 +4,10 @@ import { button, input, muted, panel, primary } from "../finance/ui";
 import { formatMoney } from "../../utils/money";
 import { localDate } from "../../utils/finance";
 import { parseThousandsToVnd, sanitizeThousandsInput, formatVndAsThousands } from "../../utils/moneyInput";
-import { mindxIncomeRow, mindxPaymentId } from "../../integrations/mindx/periods";
+import { mindxIncomeRow, mindxPaymentId, salaryBreakdown } from "../../integrations/mindx/periods";
 import { recordSalaryPayment } from "../../integrations/mindx/recordSalaryPayment";
+
+const plain = (amount) => amount.toLocaleString("vi-VN");
 
 export default function MindxIncomePanel({ mindx, uid, period, transactions, categoryId = "mindx", compact = false, connectionOnly = false }) {
   const [email, setEmail] = useState("");
@@ -18,7 +20,7 @@ export default function MindxIncomePanel({ mindx, uid, period, transactions, cat
   const row = mindxIncomeRow(mindx.rows, period);
   const paymentId = mindx.account?.uid ? mindxPaymentId(mindx.account.uid, period) : null;
   const paid = transactions.find((item) => item.id === paymentId);
-  useEffect(() => { setAmountText(row?.expectedIncome ? formatVndAsThousands(row.expectedIncome) : ""); setError(""); setNotice(""); }, [period, row?.expectedIncome]);
+  useEffect(() => { setAmountText(row?.expectedIncome ? formatVndAsThousands(salaryBreakdown(row).net) : ""); setError(""); setNotice(""); }, [period, row?.expectedIncome]);
   async function act(fn) {
     setWorking(true); setError(""); setNotice("");
     try { await fn(); }
@@ -38,7 +40,17 @@ export default function MindxIncomePanel({ mindx, uid, period, transactions, cat
           <div className="sm:col-span-2"><button className={primary} disabled={working || mindx.checkingAuth}>Kết nối Salary Tracker</button></div>
         </form> : <div className="grid gap-4">
           {!compact && <div className="flex flex-wrap items-center justify-between gap-2 text-sm"><span className="min-w-0 truncate text-slate-500 dark:text-slate-400">{mindx.account.email}</span><button type="button" className={`${button} !min-h-9 !px-3`} onClick={() => act(() => mindx.disconnect())}>Ngắt kết nối</button></div>}
-          {connectionOnly ? <p className={`text-sm ${muted}`}>Đã kết nối Salary Tracker. Lương của từng kỳ được tự cập nhật trong Thu chi và Tổng kết theo tháng công việc phát sinh.</p>
+          {connectionOnly ? <><p className={`text-sm ${muted}`}>Lương thực nhận của từng tháng tự vào Thu chi, tính theo tháng làm việc.</p>
+            {mindx.loading ? <p className={muted}>Đang lấy bảng lương…</p> : mindx.rows.length > 0 && <div className="-mx-1 overflow-x-auto px-1"><table className="w-full text-right text-[13px] tabular-nums sm:text-sm">
+              <thead className="text-[13px] text-slate-600 dark:text-slate-300"><tr className="border-b border-slate-200 dark:border-slate-700">
+                {["Tháng", "Tiền công", "Thuế", "Thực nhận"].map((label, index) => <th key={label} scope="col" className={`whitespace-nowrap py-2 font-semibold ${index ? "pl-3" : "text-left"}`}>{label}</th>)}</tr></thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">{mindx.rows.filter((item) => item.expectedIncome > 0).map((item) => {
+                const pay = salaryBreakdown(item);
+                return <tr key={item.period}><th scope="row" className="whitespace-nowrap py-2.5 text-left font-semibold">{Number(item.period.slice(5))}/{item.period.slice(0, 4)}</th>
+                  <td className="whitespace-nowrap pl-3">{plain(pay.gross)}</td><td className="whitespace-nowrap pl-3">{plain(pay.tax)}</td>
+                  <td className="whitespace-nowrap pl-3 font-bold text-emerald-700 dark:text-emerald-400">{plain(pay.net)}</td></tr>;
+              })}</tbody></table></div>}
+            <p className="text-[13px] leading-5 text-slate-500 dark:text-slate-400">Đơn vị: đồng. Số chưa khớp thì mở Salary Tracker một lần, bảng này sẽ tự cập nhật.</p></>
           : mindx.loading ? <p className={muted}>Đang lấy bảng lương…</p> : row ? <>
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/30"><p className="text-xs text-slate-500 dark:text-slate-400">Lương dự kiến</p><p className="mt-1 break-words text-base font-extrabold text-emerald-800 dark:text-emerald-300 sm:text-lg">{formatMoney(row.expectedIncome)}</p></div>
