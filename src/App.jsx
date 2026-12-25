@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { doc, runTransaction } from "firebase/firestore";
 import { db } from "./firebase/client";
 import { useTransactions } from "./hooks/useTransactions";
@@ -88,9 +88,6 @@ function FinanceApp({ user, onSignOut, signingOut, logoutError }) {
   }, []);
   const [modal, setModal] = useState(null);
   const [managingQuick, setManagingQuick] = useState(false);
-  // A tapped alert opens that very debt or plan, not just its page.
-  const [focusItem, setFocusItem] = useState(null);
-  const clearFocus = useCallback(() => setFocusItem(null), []);
   useEffect(() => {
     // Back must never leave a form floating over a different page.
     const closeModal = () => { setModal(null); setManagingQuick(false); };
@@ -167,14 +164,12 @@ function FinanceApp({ user, onSignOut, signingOut, logoutError }) {
     const currentBudget = resolveMonthlyBudget(budgetStore.rows, today.slice(0, 7)).budget;
     const recurring = [shiftMonth(today.slice(0, 7), -1), today.slice(0, 7)].flatMap((key) => recurringForMonth(recurringRules, key, transactions));
     return buildNotifications({
-      plans: plansStore.rows,
       debts: debtsStore.rows, today, recurring, transactions: combinedTransactions,
       budget: validBudget(currentBudget) ? currentBudget : null,
       categoryName: (id) => categoryConfig.expense.find((c) => c.id === id)?.name || id,
     });
-  }, [debtsStore.rows, budgetStore.rows, combinedTransactions, categoryConfig, today, recurringRules, transactions, plansStore.rows]);
+  }, [debtsStore.rows, budgetStore.rows, combinedTransactions, categoryConfig, today, recurringRules, transactions]);
   function openNotification(item) {
-    if (item.openId) setFocusItem({ page: item.page, id: item.openId });
     if (item.month) setMonth(item.month);
     navigate(item.page);
   }
@@ -287,8 +282,8 @@ function FinanceApp({ user, onSignOut, signingOut, logoutError }) {
       <ErrorBoundary resetKey={page}><Suspense fallback={<div className={loadingCard}>Đang mở trang…</div>}>
         {page === "settings" && <SettingsPage user={user} dark={dark} onThemeChange={toggleTheme} categoryConfig={categoryConfig} onSaveCategories={saveCategories} usedCategoryIds={usedCategoryIds} mindx={mindx} transactions={transactions} />}
         {page === "social" && <SocialLedgerPage store={socialStore} addSignal={socialAddSignal} />}
-        {page === "debts" && <DebtsPage store={debtsStore} today={today} month={month} addSignal={debtAddSignal} focusId={focusItem?.page === "debts" ? focusItem.id : null} onFocused={clearFocus} />}
-        {page === "plans" && (plansStore.loading ? <div className={loadingCard}>Đang tải kế hoạch…</div> : <PlansPage store={plansStore} addSignal={planAddSignal} focusId={focusItem?.page === "plans" ? focusItem.id : null} onFocused={clearFocus} />)}
+        {page === "debts" && <DebtsPage store={debtsStore} today={today} month={month} addSignal={debtAddSignal} />}
+        {page === "plans" && (plansStore.loading ? <div className={loadingCard}>Đang tải kế hoạch…</div> : <PlansPage store={plansStore} addSignal={planAddSignal} />)}
         {page === "overview" && <OverviewPage rows={rows} allTransactions={combinedTransactions} month={month} today={today} onMonthChange={setMonth} budget={budget} onNavigate={navigate} quickItems={quickItems} onQuick={(item) => recordQuick(item)} onManageQuick={() => setManagingQuick(true)} />}
         {page === "transactions" && <TransactionsWorkspace type={transactionType} onTypeChange={setTransactionType} month={month} rows={listRows} allRows={allRows} recurringRules={recurringRules}
           recurringActions={{save:saveRecurringRule,remove:deleteRecurringRule,toggle:toggleRecurringRule,busy:recurringBusy,error:recurringError}}

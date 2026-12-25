@@ -1,4 +1,3 @@
-import { planCategory, planProgress, planStatus } from "./plans.js";
 import { planHorizon } from "./planHorizon.js";
 import { isActual } from "./finance.js";
 import { debtBalanceAt, debtPayments } from "./debts.js";
@@ -68,12 +67,12 @@ export function buildAnnualSheets(snapshot, year, salaryRows = [], salaryUid = "
     if (!entries.length) budgetRows.push([key, resolved?.sourceMonth || "", moneyCell(budget.total), "", moneyCell(0)]);
     else for (const [categoryId, value] of entries) budgetRows.push([key, resolved?.sourceMonth || "", moneyCell(budget.total), categoryById(config, categoryId).name, moneyCell(value)]);
   }
-  const planRows = [["ID", "Kế hoạch", "Nhóm", "Loại kế hoạch", "Dự kiến hoàn thành", "Mục tiêu (VND)", "Đã chuẩn bị (VND)", "Trạng thái", "Ghi chú"]];
+  const planRows = [["ID", "Kế hoạch", "Nhóm", "Loại kế hoạch", "Dự kiến hoàn thành", "Mục tiêu (VND)", "Đã chuẩn bị chung (VND)", "Trạng thái", "Ghi chú"]];
   const taskRows = [["Kế hoạch", "Việc cần làm", "Dự chi (VND)", "Đã chuẩn bị (VND)", "Hoàn thành"]];
   for (const plan of plans) {
     if (plan.targetDate && !String(plan.targetDate).startsWith(`${year}-`)) continue;
-    planRows.push([plan.id, plan.title, planCategory(plan.category).label, planHorizon(plan) === "long" ? "Dài hạn" : "Ngắn hạn", info(plan.targetDate), moneyCell(plan.targetAmount), moneyCell(planProgress(plan).prepared), planStatus(plan) === "completed" ? "Đã hoàn thành" : "Đang thực hiện", info(plan.note)]);
-    for (const task of plan.tasks || []) taskRows.push([plan.title, task.title, moneyCell(task.estimatedAmount), moneyCell(task.done ? Math.max(Number(task.estimatedAmount) || 0, Number(task.preparedAmount) || 0) : task.preparedAmount), task.done ? "Có" : "Không"]);
+    planRows.push([plan.id, plan.title, plan.category, planHorizon(plan) === "long" ? "Dài hạn" : "Ngắn hạn", info(plan.targetDate), moneyCell(plan.targetAmount), moneyCell(plan.savedAmount ?? 0), plan.status, info(plan.note)]);
+    for (const task of plan.tasks || []) taskRows.push([plan.title, task.title, moneyCell(task.estimatedAmount), moneyCell(task.preparedAmount), task.done ? "Có" : "Không"]);
   }
   const yearPlan = yearPlans.find((row) => String(row.id) === String(year));
   const yearGoalRows = [["Tháng", "Mục tiêu thu (VND)", "Mục tiêu tiết kiệm (VND)", "Đã tiết kiệm (VND)"],

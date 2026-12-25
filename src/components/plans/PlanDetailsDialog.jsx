@@ -1,12 +1,11 @@
 import useModalDialog from "../common/useModalDialog";
 import { button, primary, muted } from "../finance/ui";
 import { formatMoney } from "../../utils/money";
-import { planCategory, planFunding, planProgress, planStatus, planUsesFund, planTasksProgress } from "../../utils/plans";
+import { planCategory, planFunding, planProgress, planStatus, planTasksProgress } from "../../utils/plans";
 import { planHorizon } from "../../utils/planHorizon";
-import PlanSavings from "./PlanSavings";
 import ScheduleLine from "./ScheduleLine";
 
-export default function PlanDetailsDialog({ plan, busy, onClose, onEdit, onToggleTask, onToggleCompleted, onMoveHorizon, onRemove, onChangeSavings, error }) {
+export default function PlanDetailsDialog({ plan, busy, onClose, onEdit, onToggleTask, onToggleCompleted, onMoveHorizon, onRemove }) {
   const dialog = useModalDialog(onClose, busy);
   const category = planCategory(plan.category);
   const funding = planFunding(plan);
@@ -35,9 +34,7 @@ export default function PlanDetailsDialog({ plan, busy, onClose, onEdit, onToggl
           <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#e5efe7] dark:bg-slate-800"><div className="h-full rounded-full bg-emerald-500" style={{width:`${progress.width}%`}} /></div>
           <span className="text-sm font-extrabold tabular-nums">{progress.percentage}%</span>
         </div>
-        {error && <p role="alert" className="mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/30 dark:text-rose-300">{error}</p>}
-        {!completed && planUsesFund(plan) && <PlanSavings plan={plan} busy={busy} onChange={onChangeSavings} />}
-        {(plan.tasks?.length > 0 || horizon === "long") && <><div className="mt-6 flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-extrabold">Các đầu việc · {tasks.done}/{tasks.total}</h3>
           <span className={`text-xs ${muted}`}>Tổng chi phí: {formatMoney(funding.estimated)}</span>
         </div>
@@ -49,9 +46,9 @@ export default function PlanDetailsDialog({ plan, busy, onClose, onEdit, onToggl
             </label>
             <span className={`shrink-0 text-sm font-bold tabular-nums ${task.done ? "text-emerald-700 dark:text-emerald-400" : ""}`}>{formatMoney(Number(task.estimatedAmount) || 0)}</span>
           </div>) : <p className={`p-4 text-sm ${muted}`}>Chưa có đầu việc. Bạn có thể thêm trong phần Sửa kế hoạch.</p>}
-        </div></>}
+        </div>
         {completed && plan.tasks?.length > 0 && <p className={`mt-2 text-xs ${muted}`}>Kế hoạch đã hoàn thành nên checklist bị khóa. Chọn “Mở lại” để tiếp tục chỉnh.</p>}
-        {plan.tasks?.length > 0 && !planUsesFund(plan) && <p className={`mt-3 text-xs ${muted}`}>Tick một đầu việc để tính chi phí của nó vào “Đã chuẩn bị”.{funding.unallocated > 0 ? ` Có ${formatMoney(funding.unallocated)} nhập tay từ phiên bản cũ.` : ""}</p>}
+        {plan.tasks?.length > 0 && <p className={`mt-3 text-xs ${muted}`}>Tick một đầu việc để tính chi phí của nó vào “Đã chuẩn bị”.{funding.unallocated > 0 ? ` Có ${formatMoney(funding.unallocated)} nhập tay từ phiên bản cũ.` : ""}</p>}
         <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 border-t border-[#e1ebe4] pt-4 text-sm dark:border-slate-700">
           <button type="button" disabled={busy} className="font-semibold text-emerald-700 hover:underline disabled:opacity-50 dark:text-emerald-400" onClick={() => onMoveHorizon(plan)}>
             ⇄ Chuyển sang {horizon === "long" ? "ngắn hạn" : "dài hạn"}</button>

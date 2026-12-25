@@ -24,7 +24,6 @@ Deploy web **không** publish Firestore Rules. Rules được sửa trực tiế
 - **Lịch định kỳ**: đổi số tiền, danh mục, tạm dừng chỉ áp dụng từ tháng hiện tại; đổi tháng bắt đầu/dừng áp dụng cả quá khứ.
 - **Sổ mừng**: “Mình gửi” tính vào chi; “Họ gửi” chỉ để ghi nhớ, không tính vào thu nhập. Đọc trực tiếp từ `socialEntries`, không nhân đôi giao dịch.
 - **Mẫu nhập nhanh**: lưu ở `preferences/quickTemplates`; gợi ý tự sinh từ khoản giống nhau từ 3 lần trong 90 ngày.
-- **Kế hoạch**: đầu việc có chi phí thì mục tiêu = tổng chi phí và “đã chuẩn bị” = các việc đã tick. Không có chi phí thì nhập mục tiêu và ghi tiền để dành (`savedAmount`).
 - **Sổ nợ**: tiền gốc vay/cho vay và các lần trả không tính vào thu chi.
 - **Lương mindX** (từ 11/2026) tính theo tháng làm việc bằng số dự kiến của Salary Tracker.
 - Ô nhập tiền dùng đơn vị nghìn đồng; Firestore luôn lưu số nguyên VND.
