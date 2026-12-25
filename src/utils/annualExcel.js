@@ -3,7 +3,7 @@ import { planHorizon } from "./planHorizon.js";
 import { isActual } from "./finance.js";
 import { debtBalanceAt, debtPayments } from "./debts.js";
 import { mindxSalaryTransactions, legacyMindxReceiptsExcluded } from "../integrations/mindx/projection.js";
-import { inMindxSyncWindow, salaryBreakdown } from "../integrations/mindx/periods.js";
+import { inMindxSync, salaryBreakdown } from "../integrations/mindx/periods.js";
 import { automaticRecurringExpenses } from "./automaticLedger.js";
 import { socialLedgerTransactions } from "./socialAccounting.js";
 import { resolveMonthlyBudget } from "./budgetInheritance.js";
@@ -79,7 +79,7 @@ export function buildAnnualSheets(snapshot, year, salaryRows = [], salaryUid = "
   const yearGoalRows = [["Tháng", "Mục tiêu thu (VND)", "Mục tiêu tiết kiệm (VND)", "Đã tiết kiệm (VND)"],
     ...Array.from({ length: 12 }, (_, i) => [monthKey(year, i + 1), moneyCell(yearPlan?.months?.[i]?.target || 0), moneyCell(yearPlan?.months?.[i]?.savingsTarget || 0), moneyCell(yearPlan?.months?.[i]?.savings || 0)])];
   const salary = [["Kỳ mindX", "Tiền công (VND)", "Thuế (VND)", "Thực nhận (VND)", "Công việc xác nhận (VND)", "Đang chờ (VND)", "Tình trạng", "Sửa lúc"],
-    ...salaryRows.filter((row) => row.period?.startsWith(`${year}-`) && inMindxSyncWindow(row.period)).map((row) => ({ ...row, pay: salaryBreakdown(row) })).map((row) => [row.period, moneyCell(row.pay.gross), moneyCell(row.pay.tax), moneyCell(row.pay.net), moneyCell(row.confirmedWork), moneyCell(row.waitingWork), row.payrollReceived ? "Theo bảng lương" : "Dự kiến", row.updatedAt ? new Date(row.updatedAt).toISOString() : ""])];
+    ...salaryRows.filter((row) => row.period?.startsWith(`${year}-`) && inMindxSync(row)).map((row) => ({ ...row, pay: salaryBreakdown(row) })).map((row) => [row.period, moneyCell(row.pay.gross), moneyCell(row.pay.tax), moneyCell(row.pay.net), moneyCell(row.confirmedWork), moneyCell(row.waitingWork), row.payrollReceived ? "Theo bảng lương" : "Dự kiến", row.updatedAt ? new Date(row.updatedAt).toISOString() : ""])];
   const recurring = [["ID", "Loại", "Tên", "Danh mục", "Số tiền (VND)", "Ngày trong tháng", "Đang hoạt động"],
     ...(preferences.find((row) => row.id === "recurringExpenses")?.items || []).map((row) => [row.id, row.type === "income" ? "Thu" : "Chi", row.title,
       categoryById(config, row.category).name, moneyCell(row.amount), row.dayOfMonth ?? row.day ?? "", row.active === false ? "Không" : "Có"])];

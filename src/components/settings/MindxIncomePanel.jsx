@@ -40,7 +40,7 @@ export default function MindxIncomePanel({ mindx, uid, period, transactions, cat
           <div className="sm:col-span-2"><button className={primary} disabled={working || mindx.checkingAuth}>Kết nối Salary Tracker</button></div>
         </form> : <div className="grid gap-4">
           {!compact && <div className="flex flex-wrap items-center justify-between gap-2 text-sm"><span className="min-w-0 truncate text-slate-500 dark:text-slate-400">{mindx.account.email}</span><button type="button" className={`${button} !min-h-9 !px-3`} onClick={() => act(() => mindx.disconnect())}>Ngắt kết nối</button></div>}
-          {connectionOnly ? <><p className={`text-sm ${muted}`}>Tháng chưa có bảng lương chỉ hiện là dự kiến. Khi bạn nhập bảng lương ở Salary Tracker, lương thật thay vào và mới tính là đã nhận.</p>
+          {connectionOnly ? <><p className={`text-sm ${muted}`}>Từ tháng 11/2026, tháng chưa có bảng lương chỉ hiện là dự kiến. Khi bạn nhập bảng lương ở Salary Tracker, lương thật thay vào và mới tính là đã nhận. Các tháng trước đó chỉ lấy khi đã có bảng lương, thay cho khoản ghi tay trong danh mục MindX.</p>
             {mindx.loading ? <p className={muted}>Đang lấy bảng lương…</p> : mindx.rows.length > 0 && <div className="-mx-1 overflow-x-auto px-1"><table className="w-full text-right text-[13px] tabular-nums sm:text-sm">
               <thead className="text-[13px] text-slate-600 dark:text-slate-300"><tr className="border-b border-slate-200 dark:border-slate-700">
                 {["Tháng", "Tiền công", "Thuế", "Thực nhận"].map((label, index) => <th key={label} scope="col" className={`whitespace-nowrap py-2 font-semibold ${index ? "pl-3" : "text-left"}`}>{label}</th>)}</tr></thead>

@@ -104,7 +104,7 @@ export default function FinanceLayout({ page, onNavigate, month, onMonthChange, 
           <h1 className="sr-only lg:hidden">{current[1]}</h1>
           <div className={`flex w-full min-w-0 flex-wrap items-center gap-2 xl:w-auto xl:flex-nowrap`}>
             {hasPeriod && <div className="min-w-0 flex-[1_1_100%] sm:flex-none">
-              {showYear ? <YearPicker value={summaryYear} onChange={onSummaryYearChange} className="w-full sm:w-64"/> : <MonthPicker value={month} onChange={onMonthChange} className="w-full sm:w-64"/>}
+              {showYear ? <YearPicker value={summaryYear} onChange={onSummaryYearChange} className="w-full sm:w-64"/> : <MonthPicker value={month} onChange={onMonthChange} className="w-full sm:w-80"/>}
             </div>}
             {hasAdd && <button type="button" className={`${primary} whitespace-nowrap max-sm:!hidden`} onClick={onAdd}><NavIcon name="plus" size={18} />{label}</button>}
             <HeaderActions {...actions} className="max-lg:!hidden" />

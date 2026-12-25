@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { salaryBreakdown } from "../src/integrations/mindx/periods.js";
 import { totals } from "../src/utils/finance.js";
-import { mindxSalaryTransactions } from "../src/integrations/mindx/projection.js";
+import { legacyMindxReceiptsExcluded, mindxSalaryTransactions, replacedMindxEntries } from "../src/integrations/mindx/projection.js";
 
 const row = (period, expectedIncome, more = {}) => ({ period, expectedIncome, confirmedWork: 0, waitingWork: 0, ...more });
 
@@ -29,4 +29,21 @@ test("Lương dự kiến không cộng vào thu; nhập bảng lương thì s�
   assert.equal(real[0].id, estimate[0].id);
   assert.equal(real[0].status, "actual");
   assert.equal(real[0].amount, 12_900_000);
+});
+
+test("Tháng cũ có bảng lương: lương thật thay khoản ghi tay MindX, không cộng trùng, không đụng khoản khác", () => {
+  const typed = [
+    { id: "a", type: "income", category: "mindx", amount: 12_900_000, date: "2026-09-01" },
+    { id: "b", type: "income", category: "other_income", amount: 2_510_000, date: "2026-09-01" },
+    { id: "c", type: "income", category: "mindx", amount: 9_000_000, date: "2026-08-01" },
+    { id: "d", type: "expense", category: "mindx", amount: 10_000, date: "2026-09-02" },
+    { id: "e", type: "income", category: "mindx", amount: 500_000, date: "2026-11-09" },
+  ];
+  const salary = [row("2026-08", 9_100_000), row("2026-09", 12_880_000, { payrollReceived: true }), row("2026-11", 14_370_000, { payrollReceived: true })];
+  assert.deepEqual(replacedMindxEntries(typed, salary, "uid").map((tx) => tx.id), ["a"]);
+  assert.deepEqual(legacyMindxReceiptsExcluded(typed, salary, "uid").map((tx) => tx.id), ["b", "c", "d", "e"]);
+  assert.deepEqual(replacedMindxEntries(typed, salary, ""), []);
+  const september = [...legacyMindxReceiptsExcluded(typed, salary, "uid"), ...mindxSalaryTransactions(salary, "uid", [], "mindx", "2026-12-25")]
+    .filter((tx) => tx.date.startsWith("2026-09"));
+  assert.equal(totals(september).income, 2_510_000 + 11_592_000);
 });

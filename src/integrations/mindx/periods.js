@@ -1,8 +1,12 @@
 const KEY = /^20\d\d-(0[1-9]|1[0-2])$/;
 export const MINDX_SYNC_START_PERIOD = "2026-11";
-/** Keep historic income records untouched; import Salary Tracker from Nov 2026 onward. */
+/** From here on every month comes from Salary Tracker, estimates included. */
 export function inMindxSyncWindow(period) {
   return typeof period === "string" && KEY.test(period) && period >= MINDX_SYNC_START_PERIOD;
+}
+/** Before Nov 2026 only months with a real payroll are imported; estimates never rewrite the past. */
+export function inMindxSync(row) {
+  return inMindxSyncWindow(row?.period) || (KEY.test(row?.period || "") && row.payrollReceived === true);
 }
 export function validSalaryPeriod(row) {
   return Boolean(row && KEY.test(row.period) &&

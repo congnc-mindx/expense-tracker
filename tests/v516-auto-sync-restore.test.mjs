@@ -53,7 +53,7 @@ test("Lương mindX lấy đúng tháng công việc, realtime thay đổi khôn
   const receipt = { id: "mindx-uid-2026-11", type: "income", mindxPeriod: "2026-11", mindxSourceUid: "uid", amount: 12_000_000, date: "2026-12-20" };
   assert.equal(legacyMindxReceiptsExcluded([receipt], [salary(15_000_000)], "uid").length, 0);
   assert.equal(legacyMindxReceiptsExcluded([receipt], [], "uid").length, 1);
-  assert.equal(mindxSalaryTransactions([salary(12_160_000, "2026-10")], "uid", [], "mindx", "2026-11-01").length, 0);
+  assert.equal(mindxSalaryTransactions([{ ...salary(12_160_000, "2026-10"), payrollReceived: false }], "uid", [], "mindx", "2026-11-01").length, 0);
 });
 
 test("Bản JSON hợp lệ được kiểm tra 6 collection, ID trùng hoặc kiểu sai bị chặn", () => {
