@@ -40,15 +40,15 @@ export default function MindxIncomePanel({ mindx, uid, period, transactions, cat
           <div className="sm:col-span-2"><button className={primary} disabled={working || mindx.checkingAuth}>Kết nối Salary Tracker</button></div>
         </form> : <div className="grid gap-4">
           {!compact && <div className="flex flex-wrap items-center justify-between gap-2 text-sm"><span className="min-w-0 truncate text-slate-500 dark:text-slate-400">{mindx.account.email}</span><button type="button" className={`${button} !min-h-9 !px-3`} onClick={() => act(() => mindx.disconnect())}>Ngắt kết nối</button></div>}
-          {connectionOnly ? <><p className={`text-sm ${muted}`}>Lương thực nhận của từng tháng tự vào Thu chi, tính theo tháng làm việc.</p>
+          {connectionOnly ? <><p className={`text-sm ${muted}`}>Tháng chưa có bảng lương chỉ hiện là dự kiến. Khi bạn nhập bảng lương ở Salary Tracker, lương thật thay vào và mới tính là đã nhận.</p>
             {mindx.loading ? <p className={muted}>Đang lấy bảng lương…</p> : mindx.rows.length > 0 && <div className="-mx-1 overflow-x-auto px-1"><table className="w-full text-right text-[13px] tabular-nums sm:text-sm">
               <thead className="text-[13px] text-slate-600 dark:text-slate-300"><tr className="border-b border-slate-200 dark:border-slate-700">
                 {["Tháng", "Tiền công", "Thuế", "Thực nhận"].map((label, index) => <th key={label} scope="col" className={`whitespace-nowrap py-2 font-semibold ${index ? "pl-3" : "text-left"}`}>{label}</th>)}</tr></thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">{mindx.rows.filter((item) => item.expectedIncome > 0).map((item) => {
                 const pay = salaryBreakdown(item);
-                return <tr key={item.period}><th scope="row" className="whitespace-nowrap py-2.5 text-left font-semibold">{Number(item.period.slice(5))}/{item.period.slice(0, 4)}</th>
+                return <tr key={item.period}><th scope="row" className="whitespace-nowrap py-2.5 text-left font-semibold">{Number(item.period.slice(5))}/{item.period.slice(0, 4)}<span className={`block text-xs font-normal ${item.payrollReceived ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"}`}>{item.payrollReceived ? "Bảng lương" : "Dự kiến"}</span></th>
                   <td className="whitespace-nowrap pl-3">{plain(pay.gross)}</td><td className="whitespace-nowrap pl-3">{plain(pay.tax)}</td>
-                  <td className="whitespace-nowrap pl-3 font-bold text-emerald-700 dark:text-emerald-400">{plain(pay.net)}</td></tr>;
+                  <td className="whitespace-nowrap pl-3 font-bold">{plain(pay.net)}</td></tr>;
               })}</tbody></table></div>}
             <p className="text-[13px] leading-5 text-slate-500 dark:text-slate-400">Đơn vị: đồng. Số chưa khớp thì mở Salary Tracker một lần, bảng này sẽ tự cập nhật.</p></>
           : mindx.loading ? <p className={muted}>Đang lấy bảng lương…</p> : row ? <>

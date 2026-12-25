@@ -60,6 +60,8 @@ function RecentTransactions({ recent, onNavigate }) {
 export default function OverviewPage({ rows, allTransactions, month, onMonthChange, budget, onNavigate, today = localDate(), quickItems = [], onQuick, onManageQuick }) {
   const { groups, getCategoryById } = useCategories();
   const { income, expense } = totals(rows);
+  // Pay that has not been confirmed yet: shown beside the totals, never inside them.
+  const expected = rows.filter((tx) => tx.type === "income" && !isActual(tx)).reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
   // Booked ahead (e.g. rent due on the 28th) counts in the month, but it is not "recent".
   const past = rows.filter((tx) => tx.date <= today);
   const recent = (past.length ? past : [...rows])
@@ -71,7 +73,7 @@ export default function OverviewPage({ rows, allTransactions, month, onMonthChan
   const daysLeft = current ? new Date(Number(month.slice(0, 4)), Number(month.slice(5)), 0).getDate() - Number(today.slice(8)) + 1 : 0;
 
   return <div className="grid min-w-0 gap-3 sm:gap-5">
-    <MonthFlow income={income} expense={expense} budget={Number(budget?.total) || 0} daysLeft={daysLeft} onBudget={() => onNavigate("budget")} />
+    <MonthFlow income={income} expense={expense} expected={expected} budget={Number(budget?.total) || 0} daysLeft={daysLeft} onBudget={() => onNavigate("budget")} />
 
     {onQuick && current && <section aria-labelledby="overview-quick-title" className="grid min-w-0 gap-2">
       <h2 id="overview-quick-title" className="text-sm font-semibold">Ghi nhanh cho hôm nay</h2>

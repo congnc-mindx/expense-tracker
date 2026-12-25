@@ -8,7 +8,7 @@ import NavIcon from "./NavIcon";
 
 const tag = "rounded-md px-1.5 py-0.5 text-[11px] font-semibold";
 const TAGS = {
-  mindx: ["Tự đồng bộ", "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"],
+  mindx: ["Theo bảng lương", "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"],
   recurring: ["Lặp hằng tháng", "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"],
   social: ["Sổ mừng", "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300"],
 };
@@ -53,9 +53,9 @@ export default function TransactionList({ rows, onEdit, onDelete, onSocialNaviga
     const title = tx.virtual ? (tx.title || tx.note || category.name) : (tx.note || category.name);
     const editable = !tx.virtual && tx.origin !== "social" && Boolean(onEdit);
     const subtitle = [compact ? dayHeading(tx.date, today) : null, title !== category.name && category.name, tx.origin !== "social" && !tx.virtual && tx.source,
-      tx.taxAmount > 0 && `đã trừ thuế ${formatMoney(tx.taxAmount)}`].filter(Boolean).join(", ");
-    const tags = [TAGS[tx.origin] && (tx.origin === "recurring" && tx.autoAccrued ? ["Định kỳ, tự tính trong tháng", TAGS.recurring[1]] : TAGS[tx.origin]),
-      !isActual(tx) && ["Dự kiến", "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300"]].filter(Boolean);
+      tx.taxAmount > 0 && `${tx.payrollReceived ? "đã" : "ước tính"} trừ thuế ${formatMoney(tx.taxAmount)}`].filter(Boolean).join(", ");
+    const tags = [tx.origin === "mindx" && !tx.payrollReceived ? ["Dự kiến, chờ bảng lương", "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300"] : TAGS[tx.origin] && (tx.origin === "recurring" && tx.autoAccrued ? ["Định kỳ, tự tính trong tháng", TAGS.recurring[1]] : TAGS[tx.origin]),
+      !isActual(tx) && tx.origin !== "mindx" && ["Dự kiến", "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300"]].filter(Boolean);
     const content = <>
       <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-lg dark:bg-slate-800">{category.icon}</span>
       <span className="min-w-0 flex-1">

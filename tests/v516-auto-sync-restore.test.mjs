@@ -9,7 +9,7 @@ import { validateBackup } from "../src/utils/backupValidation.js";
 import { buildAnnualSheets } from "../src/utils/annualExcel.js";
 
 const recurring = { id: "rent", title: "Tiền nhà", type: "expense", amount: 2_000_000, category: "food", day: 30, startMonth: "2026-10", endMonth: "", active: true };
-const salary = (amount, period = "2026-11") => ({ period, expectedIncome: amount, confirmedWork: 0, waitingWork: 0 });
+const salary = (amount, period = "2026-11") => ({ period, expectedIncome: amount, confirmedWork: 0, waitingWork: 0, payrollReceived: true });
 const snapshot = {
   app: "zWhisFlow", version: 2, exportedAt: "2026-11-01T12:00:00.000Z",
   collections: { transactions: [], budgets: [], plans: [], socialEntries: [], yearPlans: [], preferences: [

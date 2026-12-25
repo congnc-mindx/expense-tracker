@@ -14,7 +14,9 @@ export function mindxSalaryTransactions(rows = [], accountUid, _existing = [], c
       id: `mindx-projection-${accountUid}-${row.period}`,
       type: "income", origin: "mindx", virtual: true, mindxPeriod: row.period,
       category, amount: row.pay.net, grossAmount: row.pay.gross, taxAmount: row.pay.tax, date: `${row.period}-01`,
-      status: row.period <= today.slice(0, 7) ? "actual" : "planned",
+      payrollReceived: row.payrollReceived === true,
+      // An estimate is only for reference; it becomes income once the real payroll is entered.
+      status: row.payrollReceived === true && row.period <= today.slice(0, 7) ? "actual" : "planned",
       note: `Lương mindX tháng ${Number(row.period.slice(5))}/${row.period.slice(0, 4)}`,
       source: "mindX Salary Tracker", updatedAt: row.updatedAt || 0,
     }));

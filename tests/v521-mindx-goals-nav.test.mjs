@@ -6,7 +6,7 @@ import { mindxSalaryTransactions, legacyMindxReceiptsExcluded } from "../src/int
 import { buildAnnualSheets } from "../src/utils/annualExcel.js";
 
 const source = (filename) => readFileSync(new URL(`../src/${filename}`, import.meta.url), "utf8");
-const salary = (period, amount) => ({ period, expectedIncome: amount, confirmedWork: 0, waitingWork: 0 });
+const salary = (period, amount) => ({ period, expectedIncome: amount, confirmedWork: 0, waitingWork: 0, payrollReceived: true });
 
 // The salary stream is always keyed to the work month, never the payment date.
 test("Lương mindX chỉ bắt đầu từ kỳ 11/2026, giữ đúng tháng công việc", () => {

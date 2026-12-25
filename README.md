@@ -26,7 +26,7 @@ Deploy web **không** publish Firestore Rules. Rules được sửa trực tiế
 - **Mẫu nhập nhanh**: lưu ở `preferences/quickTemplates`; gợi ý tự sinh từ khoản giống nhau từ 3 lần trong 90 ngày.
 - **Kế hoạch**: đầu việc có chi phí thì mục tiêu = tổng chi phí và “đã chuẩn bị” = các việc đã tick. Không có chi phí thì nhập mục tiêu và ghi tiền để dành (`savedAmount`).
 - **Sổ nợ**: tiền gốc vay/cho vay và các lần trả không tính vào thu chi.
-- **Lương mindX** (từ 11/2026) tính theo tháng làm việc, bằng lương **thực nhận sau thuế** của Salary Tracker. Tiền hoàn thuế thì tự thêm khoản thu khi nhận được.
+- **Lương mindX** (từ 11/2026) tính theo tháng làm việc, bằng lương **thực nhận sau thuế** của Salary Tracker. Chưa có bảng lương thì chỉ là dự kiến, không cộng vào thu; nhập bảng lương xong mới tính là đã nhận. Tiền hoàn thuế thì tự thêm khoản thu khi nhận được.
 - Ô nhập tiền dùng đơn vị nghìn đồng; Firestore luôn lưu số nguyên VND.
 
 ## Khi mất mạng
