@@ -55,8 +55,7 @@ export default function TransactionList({ rows, onEdit, onDelete, onSocialNaviga
     const subtitle = [compact ? dayHeading(tx.date, today) : null, title !== category.name && category.name, tx.origin !== "social" && !tx.virtual && tx.source,
       tx.taxAmount > 0 && `${tx.payrollReceived ? "đã" : "ước tính"} trừ thuế ${formatMoney(tx.taxAmount)}`].filter(Boolean).join(", ");
     const tags = [tx.origin === "mindx" && !tx.payrollReceived ? ["Dự kiến, chờ bảng lương", "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300"] : TAGS[tx.origin] && (tx.origin === "recurring" && tx.autoAccrued ? ["Định kỳ, tự tính trong tháng", TAGS.recurring[1]] : TAGS[tx.origin]),
-      tx.replaced && ["Ghi tay, đã thay bằng bảng lương", "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"],
-      !tx.replaced && !isActual(tx) && tx.origin !== "mindx" && ["Dự kiến", "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300"]].filter(Boolean);
+      !isActual(tx) && tx.origin !== "mindx" && ["Dự kiến", "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300"]].filter(Boolean);
     const content = <>
       <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-lg dark:bg-slate-800">{category.icon}</span>
       <span className="min-w-0 flex-1">
@@ -66,7 +65,7 @@ export default function TransactionList({ rows, onEdit, onDelete, onSocialNaviga
           {tags.map(([text, tone]) => <span key={text} className={`${tag} ${tone}`}>{text}</span>)}
         </span>}
       </span>
-      <span className={`shrink-0 whitespace-nowrap text-right text-[15px] font-bold tabular-nums ${tx.replaced ? "font-normal text-slate-500 line-through dark:text-slate-400" : tx.type === "income" ? "text-emerald-700 dark:text-emerald-400" : ""}`}>
+      <span className={`shrink-0 whitespace-nowrap text-right text-[15px] font-bold tabular-nums ${tx.type === "income" ? "text-emerald-700 dark:text-emerald-400" : ""}`}>
         {tx.type === "income" ? "+" : "−"}{formatMoney(tx.amount)}
       </span>
     </>;
@@ -94,7 +93,7 @@ export default function TransactionList({ rows, onEdit, onDelete, onSocialNaviga
   return <div className="grid gap-3">
     {error && <p role="alert" className={alertBox}>{error}</p>}
     {days.map((day, index) => {
-      const net = day.rows.reduce((sum, tx) => sum + (tx.replaced ? 0 : tx.type === "income" ? tx.amount : -tx.amount), 0);
+      const net = day.rows.reduce((sum, tx) => sum + (tx.type === "income" ? tx.amount : -tx.amount), 0);
       return <section key={`${day.date}-${index}`}>
         <h3 className="flex items-baseline justify-between gap-3 border-b border-slate-100 pb-1.5 text-[13px] font-semibold text-slate-600 dark:border-slate-800 dark:text-slate-300">
           <span>{dayHeading(day.date, today)}</span>

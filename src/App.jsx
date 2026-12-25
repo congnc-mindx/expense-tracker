@@ -25,7 +25,7 @@ import { resolveMonthlyBudget } from "./utils/budgetInheritance";
 import { ConfirmProvider, useConfirm } from "./components/common/ConfirmProvider";
 import { recurringForMonth, recurringTransactionId, validateRecurringRule, recurringType } from "./utils/recurringExpenses";
 import { useMindxIncome } from "./integrations/mindx/useMindxIncome";
-import { mindxSalaryTransactions, legacyMindxReceiptsExcluded, replacedMindxEntries } from "./integrations/mindx/projection";
+import { mindxSalaryTransactions, legacyMindxReceiptsExcluded } from "./integrations/mindx/projection";
 import { automaticRecurringExpenses } from "./utils/automaticLedger";
 import { buildNotifications } from "./utils/notifications";
 import { buildQuickItems, templateKey, validateTemplate } from "./utils/quickTemplates";
@@ -157,10 +157,8 @@ function FinanceApp({ user, onSignOut, signingOut, logoutError }) {
   const budget = resolvedBudget.budget;
   const budgetError = budgetStore.error || (!validBudget(budget) ? "Dữ liệu ngân sách tháng không hợp lệ." : "");
   const rows = useMemo(() => monthRows(combinedTransactions, month), [combinedTransactions, month]);
-  // Listed so they can be checked or deleted, but never part of any total.
-  const replacedEntries = useMemo(() => replacedMindxEntries(transactions, mindx.rows, mindx.account?.uid).map((tx) => ({ ...tx, replaced: true })), [transactions, mindx.rows, mindx.account?.uid]);
-  const listRows = useMemo(() => [...rows, ...monthRows(replacedEntries, month), ...recurringPreview], [rows, replacedEntries, month, recurringPreview]);
-  const allRows = useMemo(() => [...combinedTransactions, ...replacedEntries, ...recurringPreview], [combinedTransactions, replacedEntries, recurringPreview]);
+  const listRows = useMemo(() => [...rows, ...recurringPreview], [rows, recurringPreview]);
+  const allRows = useMemo(() => [...combinedTransactions, ...recurringPreview], [combinedTransactions, recurringPreview]);
   const savedQuick = preferences.rows.find((row) => row.id === "quickTemplates");
   const quickItems = useMemo(() => buildQuickItems({ saved: savedQuick, transactions, today, config: categoryConfig }),
     [savedQuick, transactions, today, categoryConfig]);
@@ -295,7 +293,7 @@ function FinanceApp({ user, onSignOut, signingOut, logoutError }) {
         {page === "overview" && <OverviewPage rows={rows} allTransactions={combinedTransactions} month={month} today={today} onMonthChange={setMonth} budget={budget} onNavigate={navigate} quickItems={quickItems} onQuick={(item) => recordQuick(item)} onManageQuick={() => setManagingQuick(true)} />}
         {page === "transactions" && <TransactionsWorkspace type={transactionType} onTypeChange={setTransactionType} month={month} rows={listRows} allRows={allRows} recurringRules={recurringRules}
           recurringActions={{save:saveRecurringRule,remove:deleteRecurringRule,toggle:toggleRecurringRule,busy:recurringBusy,error:recurringError}}
-          onCreateRecurring={(type) => setModal({ type, recurring: true })} onRecurringPayment={markRecurringPaid} onEdit={({ replaced: _replaced, ...transaction }) => setModal({ type: transaction.type, transaction })} onDelete={deleteEntry} onSocialNavigate={() => navigate("social")} />}
+          onCreateRecurring={(type) => setModal({ type, recurring: true })} onRecurringPayment={markRecurringPaid} onEdit={(transaction) => setModal({ type: transaction.type, transaction })} onDelete={deleteEntry} onSocialNavigate={() => navigate("social")} />}
         {page === "budget" && (budgetError ? <p role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700 dark:bg-rose-950 dark:text-rose-200">{budgetError}</p> : <BudgetPage key={month} budget={budget} sourceMonth={resolvedBudget.sourceMonth} inherited={resolvedBudget.inherited} rows={rows} onSave={saveBudget} />)}
         {page === "summary" && <SummaryPage transactions={combinedTransactions} userId={user.uid} month={month} budget={budget} today={today} mode={summaryMode} onModeChange={setSummaryMode} year={summaryYear} goalAddSignal={goalAddSignal} />}
       </Suspense></ErrorBoundary>}

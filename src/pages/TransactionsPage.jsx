@@ -20,11 +20,10 @@ export default function TransactionsPage({ type, rows, allRows = rows, onEdit, o
   const categories =
     type === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES.filter((item) => !item.locked);
   const all = rows.filter((tx) => tx.type === type);
-  const counted = all.filter((tx) => !tx.replaced);
-  const actual = counted
+  const actual = all
     .filter((tx) => isActual(tx))
     .reduce((sum, tx) => sum + tx.amount, 0);
-  const planned = counted
+  const planned = all
     .filter((tx) => !isActual(tx))
     .reduce((sum, tx) => sum + tx.amount, 0);
   const source = everyMonth ? allRows.filter((tx) => tx.type === type && tx.date) : all;
@@ -56,7 +55,7 @@ export default function TransactionsPage({ type, rows, allRows = rows, onEdit, o
             color: type === "income" ? "green" : "red",
           },
           { label: "Dự kiến", value: planned, color: "amber" },
-          { label: "Số khoản trong tháng", value: `${counted.length} khoản`, desktopOnly: true },
+          { label: "Số khoản trong tháng", value: `${all.length} khoản`, desktopOnly: true },
         ]}
       />
       <section className={panel}>
@@ -72,7 +71,7 @@ export default function TransactionsPage({ type, rows, allRows = rows, onEdit, o
           </MobileFilters>
         </div>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[13px] text-slate-600 dark:text-slate-300">
-          <span role="status">{filtered.length} khoản{everyMonth ? " trong mọi tháng" : ""}{query || category !== "all" || status !== "all" ? `, tổng ${formatMoney(filtered.reduce((sum, tx) => sum + (tx.replaced ? 0 : tx.amount), 0))}` : ""}</span>
+          <span role="status">{filtered.length} khoản{everyMonth ? " trong mọi tháng" : ""}{query || category !== "all" || status !== "all" ? `, tổng ${formatMoney(filtered.reduce((sum, tx) => sum + tx.amount, 0))}` : ""}</span>
           <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm font-medium">
             <input type="checkbox" checked={everyMonth} onChange={(event) => setEveryMonth(event.target.checked)} />Tìm mọi tháng
           </label>
