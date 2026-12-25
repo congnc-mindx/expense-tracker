@@ -28,8 +28,7 @@ test("Form giữ nguyên các trường nhập tiền, ghi chú và nguồn lưu
   const source = readFileSync(resolve(fileURLToPath(new URL("..", import.meta.url)), "src/components/finance/TransactionModal.jsx"), "utf8");
   assert.match(source, /parseThousandsToVnd\(amountText\)/);
   assert.match(source, /status: "actual"/);
-  assert.match(source, /placeholder="0"/);
+  assert.match(source, /<MoneyField label="Số tiền"/);
   assert.doesNotMatch(source, /transaction-amount-preview/);
-  assert.match(source, /placeholder="Nội dung giao dịch, nguồn thu…"/);
-  assert.match(source, /flex flex-wrap items-baseline gap-x-1\.5/);
+  assert.match(source, /<Field label="Ghi chú"/);
 });

@@ -37,13 +37,12 @@ test("Ngày tương lai không tính là giao dịch thực tế", () => {
 
 test("Modal bỏ trạng thái và nguồn thu, giữ danh mục và ngày trên cùng hàng", () => {
   const text = source("../src/components/finance/TransactionModal.jsx");
-  assert.match(text, /gap-3 sm:grid-cols-2/);
+  assert.match(text, /gap-4 sm:grid-cols-2/);
   assert.match(text, /<SmartSelect label="Danh mục"/);
   assert.match(text, /<DatePicker label="Ngày giao dịch"/);
   assert.doesNotMatch(text, /Nguồn thu|<SmartSelect label="Trạng thái"/);
   assert.match(text, /SUGGESTED_AMOUNTS = \[50, 100, 200, 500\]/);
   assert.match(text, /status: "actual"/);
-  assert.match(text, /max-h-\[94dvh\]/);
 });
 
 test("Lịch dùng chung không còn ô số năm native và không bị cắt trong dialog", () => {
@@ -52,8 +51,10 @@ test("Lịch dùng chung không còn ô số năm native và không bị cắt t
   assert.match(text, /screen === "years"/);
   assert.match(text, /screen === "months"/);
   assert.match(text, /MIN_YEAR/);
-  assert.match(source("../src/components/finance/TransactionModal.jsx"), /overflow-visible/);
-  assert.match(source("../src/components/social/SocialEntryModal.jsx"), /overflow-visible/);
+  // Fixed-position menus are not clipped by the dialog, unless the dialog keeps a transform at rest.
+  const css = source("../src/index.css");
+const atRest = css.slice(css.indexOf("dialog.zw-modal {"), css.indexOf("dialog.zw-modal::backdrop"));
+  assert.doesNotMatch(atRest, /^\s*(transform|translate|scale|rotate|filter|backdrop-filter):/m);
 });
 
 test("Budget và kế hoạch năm cũng dùng input theo nghìn đồng", () => {

@@ -10,12 +10,12 @@ const SunIcon = () => <svg {...icon}><circle {...soft} cx="12" cy="12" r="4" /><
 const MoonIcon = () => <svg {...icon}><path {...soft} d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>;
 const LogoutIcon = () => <svg {...icon}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg>;
 
-const iconButton = `${button} relative !w-11 !shrink-0 !px-0`;
+const iconButton = `${button} relative !size-11 !shrink-0 !bg-transparent !p-0`;
 const tone = {
-  bell: "!text-sky-500 hover:!border-sky-300 hover:!bg-sky-50 dark:!text-sky-300 dark:hover:!border-sky-700 dark:hover:!bg-sky-950/40",
-  sun: "!text-amber-500 hover:!border-amber-300 hover:!bg-amber-50 dark:!text-amber-300 dark:hover:!border-amber-700 dark:hover:!bg-amber-950/40",
-  moon: "!text-indigo-500 hover:!border-indigo-300 hover:!bg-indigo-50 dark:!text-indigo-300 dark:hover:!border-indigo-700 dark:hover:!bg-indigo-950/40",
-  logout: "!text-rose-500 hover:!border-rose-300 hover:!bg-rose-50 dark:!text-rose-300 dark:hover:!border-rose-700 dark:hover:!bg-rose-950/40",
+  bell: "!text-sky-500 hover:!bg-sky-50 dark:!text-sky-300 dark:dark:hover:!bg-sky-950/40",
+  sun: "!text-amber-500 hover:!bg-amber-50 dark:!text-amber-300 dark:dark:hover:!bg-amber-950/40",
+  moon: "!text-indigo-500 hover:!bg-indigo-50 dark:!text-indigo-300 dark:dark:hover:!bg-indigo-950/40",
+  logout: "!text-rose-500 hover:!bg-rose-50 dark:!text-rose-300 dark:dark:hover:!bg-rose-950/40",
 };
 const dot = { danger: "bg-rose-500", warning: "bg-amber-500" };
 
@@ -27,11 +27,11 @@ function NotificationBell({ notifications, onSelect }) {
     <button ref={anchor} type="button" className={`${iconButton} ${tone.bell}`} aria-haspopup="dialog" aria-expanded={open}
       aria-label={count ? `Thông báo: ${count} mục cần chú ý` : "Thông báo"} title="Thông báo" onClick={() => setOpen((v) => !v)}>
       <BellIcon />
-      {count > 0 && <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-rose-600 px-1 text-[11px] font-bold leading-none text-white ring-2 ring-white dark:ring-slate-950">{count > 9 ? "9+" : count}</span>}
+      {count > 0 && <span aria-hidden="true" className="absolute right-0 top-0 grid h-5 min-w-5 place-items-center rounded-full bg-rose-600 px-1 text-[11px] font-bold leading-none text-white ring-2 ring-white dark:ring-slate-950">{count > 9 ? "9+" : count}</span>}
     </button>
     <FloatingPanel anchorRef={anchor} open={open} onClose={() => setOpen(false)} minWidth={320} maxHeight={420}>
       <div role="dialog" aria-label="Thông báo">
-        <p className="px-2.5 pb-1.5 pt-1 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Thông báo</p>
+        <p className="px-2.5 pb-1.5 pt-1 text-sm font-bold">Thông báo</p>
         {count === 0 ? <p className="px-2.5 py-6 text-center text-sm text-slate-500 dark:text-slate-400">Chưa có mục nào cần chú ý.</p>
           : <ul className="grid gap-0.5">{notifications.map((item) => <li key={item.id}>
             <button type="button" onClick={() => { setOpen(false); onSelect?.(item); }}
@@ -47,7 +47,7 @@ function NotificationBell({ notifications, onSelect }) {
 
 /** Header cluster: notifications, theme and sign-out as equal icon buttons. */
 export default function HeaderActions({ notifications = [], onNotificationSelect, dark, onThemeChange, onSignOut, signingOut, email, showSignOut = true, className = "" }) {
-  return <div className={`ml-auto flex items-center gap-2 ${className}`}>
+  return <div className={`ml-auto flex items-center gap-0.5 ${className}`}>
     <NotificationBell notifications={notifications} onSelect={onNotificationSelect} />
     <button type="button" className={`${iconButton} ${dark ? tone.sun : tone.moon}`} onClick={onThemeChange} aria-label={dark ? "Bật giao diện sáng" : "Bật giao diện tối"} title={dark ? "Giao diện sáng" : "Giao diện tối"}>{dark ? <SunIcon /> : <MoonIcon />}</button>
     {showSignOut && <button type="button" className={`${iconButton} ${tone.logout}`} onClick={onSignOut} disabled={signingOut} aria-label="Đăng xuất" title={email ? `Đăng xuất (${email})` : "Đăng xuất"}><LogoutIcon /></button>}

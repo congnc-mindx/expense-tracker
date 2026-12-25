@@ -8,6 +8,7 @@ import {
 } from "firebase/auth";
 import { auth } from "../firebase/client";
 import BrandMark from "../components/common/BrandMark";
+import { input, primary } from "../components/finance/ui";
 
 const authErrors = {
   "auth/invalid-credential": "Email hoặc mật khẩu chưa chính xác.",
@@ -71,51 +72,30 @@ export default function LoginPage({ configError = "" }) {
   }
 
   return (
-    <div className="min-h-dvh bg-[#f4f8f5] text-slate-900 scheme-light lg:h-dvh lg:overflow-hidden">
-      <div className="mx-auto flex min-h-dvh max-w-[1440px] flex-col p-4 sm:p-5 lg:h-full lg:min-h-0 lg:flex-row lg:gap-4 lg:p-5">
-        <section className="login-brand relative hidden w-[50%] min-w-0 flex-col justify-between overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#153e29] via-[#21623e] to-[#4f9864] p-8 text-white lg:flex xl:p-10">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-24 size-[540px] rounded-full border border-white/15" />
-          <div aria-hidden="true" className="pointer-events-none absolute -right-12 top-4 size-[370px] rounded-full border border-white/15" />
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-36 -left-28 size-[430px] rounded-full bg-white/5" />
-          <div className="relative flex items-center gap-4"><BrandMark inverse className="size-12" /><div><p className="text-2xl font-extrabold tracking-tight">zWhisFlow</p><p className="text-sm text-emerald-100">Quản lý tài chính cá nhân</p></div></div>
-          <div className="relative max-w-lg py-5">
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-semibold tracking-wide text-emerald-100">✦ DỮ LIỆU CỦA BẠN · QUYỀN KIỂM SOÁT CỦA BẠN</p>
-            <h1 className="text-4xl font-extrabold leading-[1.15] tracking-tight xl:text-5xl">Mọi khoản tiền.<br/><span className="text-[#b9ecd0]">Một nơi quản lý.</span></h1>
-            <p className="mt-4 max-w-md text-base leading-7 text-emerald-100">Theo dõi thu chi, lập ngân sách, đối chiếu mục tiêu và lưu giữ sổ mừng – thăm hỏi qua nhiều năm.</p>
-            <div className="login-benefits mt-6 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm"><p className="text-2xl">▤</p><p className="mt-2 font-bold">Thu chi & ngân sách</p><p className="mt-1 text-xs leading-5 text-emerald-100">Rõ ràng theo từng tháng</p></div>
-              <div className="rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm"><p className="text-2xl">♡</p><p className="mt-2 font-bold">Sổ quan hệ lâu dài</p><p className="mt-1 text-xs leading-5 text-emerald-100">Lưu từng lần gửi và nhận</p></div>
-            </div>
+    <main className="flex min-h-dvh items-center justify-center bg-slate-50 px-5 py-10 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <div className="w-full max-w-sm">
+        <div className="flex items-center gap-3"><BrandMark className="size-11 !rounded-xl" /><p className="text-xl font-extrabold tracking-tight">zWhisFlow</p></div>
+        <h1 className="mt-10 text-3xl font-extrabold leading-10 tracking-tight">Đăng nhập</h1>
+        <p className="mb-7 mt-1 text-[15px] leading-6 text-slate-600 dark:text-slate-300">Sổ thu chi, kế hoạch và sổ mừng của bạn.</p>
+        <form className="grid gap-4" onSubmit={handleSubmit}>
+          <label className="grid gap-2 text-sm font-semibold">Địa chỉ email
+            <input type="email" autoComplete="username" autoCapitalize="none" spellCheck={false} required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="email@example.com" className={`${input} !min-h-12`} />
+          </label>
+          <label className="grid gap-2 text-sm font-semibold">Mật khẩu
+            <span className="relative block"><input type={showPassword ? "text" : "password"} autoComplete="current-password" required minLength={6} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Nhập mật khẩu" className={`${input} !min-h-12 !pr-16`} />
+              <button type="button" aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} onClick={() => setShowPassword((value) => !value)} className="absolute inset-y-0 right-4 text-sm font-semibold text-emerald-700 dark:text-emerald-400">{showPassword ? "Ẩn" : "Hiện"}</button>
+            </span>
+          </label>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm"><input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />Ghi nhớ đăng nhập</label>
+            <button type="button" disabled={busy || resetBusy || Boolean(configError)} onClick={resetPassword} className="text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-400 disabled:opacity-50">{resetBusy ? "Đang gửi…" : "Quên mật khẩu?"}</button>
           </div>
-          <p className="login-footnote relative text-xs text-emerald-100">Đăng nhập bảo mật · Dữ liệu riêng theo tài khoản</p>
-        </section>
-
-        <main className="flex min-w-0 flex-1 items-center justify-center px-1 py-6 sm:px-6 lg:overflow-y-auto lg:px-8 lg:py-3">
-          <div className="w-full max-w-[440px]">
-            <div className="mb-6 flex items-center gap-3 lg:hidden"><BrandMark className="size-12" /><div><p className="text-xl font-extrabold">zWhisFlow</p><p className="text-sm text-slate-500">Tài chính cá nhân</p></div></div>
-            <div className="mb-6"><p className="mb-2 text-xs font-bold tracking-wide text-emerald-700">CHÀO MỪNG TRỞ LẠI</p><h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Đăng nhập</h2><p className="mt-2 text-sm leading-6 text-slate-500">Đăng nhập để truy cập dữ liệu tài chính và sổ mừng, thăm hỏi của bạn.</p></div>
-            <form className="grid gap-4" onSubmit={handleSubmit}>
-              <label className="grid gap-2 text-sm font-bold text-slate-700">Địa chỉ email
-                <input type="email" autoComplete="username" autoCapitalize="none" spellCheck={false} required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="email@example.com" className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-base font-normal outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100" />
-              </label>
-              <label className="grid gap-2 text-sm font-bold text-slate-700">Mật khẩu
-                <span className="relative block"><input type={showPassword ? "text" : "password"} autoComplete="current-password" required minLength={6} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Nhập mật khẩu" className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 pr-16 text-base font-normal outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100" />
-                  <button type="button" aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} onClick={() => setShowPassword((value) => !value)} className="absolute inset-y-0 right-4 text-sm font-semibold text-emerald-700 hover:text-emerald-900">{showPassword ? "Ẩn" : "Hiện"}</button>
-                </span>
-              </label>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <label className="inline-flex cursor-pointer items-center gap-2.5 text-sm text-slate-600"><input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} className="size-4 accent-emerald-600" />Ghi nhớ đăng nhập</label>
-                <button type="button" disabled={busy || resetBusy || Boolean(configError)} onClick={resetPassword} className="text-sm font-bold text-emerald-700 hover:underline disabled:opacity-50">{resetBusy ? "Đang gửi…" : "Quên mật khẩu?"}</button>
-              </div>
-              <p className="-mt-2 text-xs leading-5 text-slate-500">{remember ? "Bạn sẽ duy trì đăng nhập sau khi đóng trình duyệt trên thiết bị này, cho đến khi đăng xuất hoặc phiên bị thu hồi." : "Phiên đăng nhập chỉ được duy trì trong phiên trình duyệt hiện tại."}</p>
-              {(configError || error) && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-700">{configError || error}</p>}
-              {notice && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-700">{notice}</p>}
-              <button type="submit" disabled={busy || resetBusy || Boolean(configError)} className="mt-1 h-12 w-full rounded-xl bg-emerald-700 px-5 py-3 font-extrabold text-white shadow-lg shadow-emerald-600/15 transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-60">{busy ? "Đang xác thực…" : "Đăng nhập vào zWhisFlow  →"}</button>
-            </form>
-            <div className="mt-6 border-t border-slate-200 pt-4"><p className="text-xs leading-6 text-slate-500">Ứng dụng cá nhân: chỉ tài khoản được cấp sẵn mới đăng nhập được.</p></div>
-          </div>
-        </main>
+          {(configError || error) && <p role="alert" className="rounded-xl bg-rose-50 p-3.5 text-sm text-rose-700 dark:bg-rose-950/60 dark:text-rose-300">{configError || error}</p>}
+          {notice && <p role="status" className="rounded-xl bg-emerald-50 p-3.5 text-sm text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">{notice}</p>}
+          <button type="submit" disabled={busy || resetBusy || Boolean(configError)} className={`${primary} mt-1 !min-h-12 w-full !text-base`}>{busy ? "Đang xác thực…" : "Đăng nhập"}</button>
+        </form>
+        <p className="mt-8 border-t border-slate-200 pt-4 text-[13px] leading-5 text-slate-500 dark:border-slate-800 dark:text-slate-400">Chỉ tài khoản được cấp sẵn mới đăng nhập được.</p>
       </div>
-    </div>
+    </main>
   );
 }

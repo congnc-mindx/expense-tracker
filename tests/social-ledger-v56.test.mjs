@@ -47,18 +47,17 @@ test("Trang Sổ mừng có bộ lọc thiết thực và lối sửa/xóa rõ r
   assert.match(table, /cursor-pointer/);
   assert.doesNotMatch(table, /table-fixed.*text-\[11px\]/);
   assert.match(history, /onEdit\(entry\)/);
-  assert.match(history, /onDelete\(id\)/);
-  assert.match(history, /Xác nhận xóa/);
+  assert.match(history, /onDelete\(entry\.id\)/);
+  assert.match(history, /title: "Xóa khoản này\?"[\s\S]*destructive: true/);
   assert.match(page, /await store\.remove\(id\)/);
 });
 
 test("Popup thu chi vừa mắt, số tiền và ghi chú giữ logic hiện tại", () => {
   const source = read("src/components/finance/TransactionModal.jsx");
-  assert.match(source, /max-w-\[610px\]/);
-  assert.match(source, /placeholder="0"/);
+  assert.match(source, /<MoneyField label="Số tiền"/);
   assert.doesNotMatch(source, /transaction-amount-preview/);
   assert.match(source, /parseThousandsToVnd\(amountText\)/);
   assert.match(source, /formatVndAsThousands\(transaction\.amount\)/);
-  assert.match(source, /placeholder="Nội dung giao dịch, nguồn thu…"/);
+  assert.match(source, /<Field label="Ghi chú"/);
   assert.match(source, /status: "actual"/);
 });

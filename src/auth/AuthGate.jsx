@@ -60,7 +60,7 @@ export default function AuthGate() {
   }
 
   if (!firebaseConfigured) return <LoginPage configError="Thiếu cấu hình Firebase. Kiểm tra file .env, đảm bảo các biến VITE_FIREBASE_* đã được khai báo, rồi khởi động lại Vite." />;
-  if (state.loading) return <div role="status" className="grid min-h-dvh place-items-center bg-[#f4f8f5] text-sm font-semibold text-slate-600 dark:bg-slate-950 dark:text-slate-300"><div className="flex items-center gap-3"><span aria-hidden="true" className="size-5 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-600"/>Đang xác thực phiên đăng nhập…</div></div>;
+  if (state.loading) return <div role="status" className="grid min-h-dvh place-items-center bg-slate-50 text-sm font-semibold text-slate-600 dark:bg-slate-950 dark:text-slate-300"><div className="flex items-center gap-3"><span aria-hidden="true" className="size-5 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-600"/>Đang xác thực phiên đăng nhập…</div></div>;
   if (!state.user) return <LoginPage configError={state.error} />;
   return <App key={state.user.uid} user={state.user} onSignOut={handleSignOut} signingOut={signingOut} logoutError={logoutError} />;
 }

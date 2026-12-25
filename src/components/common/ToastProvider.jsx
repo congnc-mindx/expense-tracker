@@ -17,7 +17,7 @@ export function ToastProvider({ children }) {
   const tone = toast?.tone === "error" ? "bg-rose-700 text-white" : "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900";
   return <Context.Provider value={show}>{children}
     {toast && <div key={toast.id} ref={surface} popover="manual" role={toast.tone === "error" ? "alert" : "status"}
-      className={`zwhis-toast fixed inset-x-0 mx-auto w-fit max-w-[calc(100%-1.5rem)] items-center gap-3 rounded-xl border-0 px-4 py-2.5 text-sm font-semibold shadow-xl ${tone}`}>
+      className={`zwhis-toast fixed inset-x-0 mx-auto w-fit max-w-[calc(100%-1.5rem)] items-center gap-3 rounded-2xl border-0 px-4 py-3 text-sm font-semibold shadow-xl ${tone}`}>
       <span className="min-w-0">{toast.message}</span>
       {toast.action && <button type="button" className="min-h-9 shrink-0 rounded-lg px-2 font-extrabold underline underline-offset-4"
         onClick={() => { const run = toast.action.run; setToast(null); run(); }}>{toast.action.label}</button>}

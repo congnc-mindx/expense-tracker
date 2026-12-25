@@ -3,7 +3,9 @@ import RecurringRuleDialog from "./RecurringRuleDialog";
 import { useCategories } from "../../context/CategoryContext";
 import { formatMoney } from "../../utils/money";
 import { recurringType } from "../../utils/recurringExpenses";
-import { button, primary, muted, panel } from "../finance/ui";
+import Segmented from "../common/Segmented";
+import NavIcon from "../finance/NavIcon";
+import { button, ghost, heading, iconButton, muted, panel } from "../finance/ui";
 import useIncrementalList from "../common/useIncrementalList";
 import LoadMoreButton from "../common/LoadMoreButton";
 
@@ -30,36 +32,33 @@ export default function RecurringManager({ rules, month, onSave, onRemove, onTog
   }
   return <section className={`${panel} min-w-0`} aria-label="Quản lý khoản định kỳ">
     <div className="flex flex-wrap items-start justify-between gap-4">
-      <div><h2 className="text-lg font-extrabold">Khoản thu chi định kỳ</h2>
+      <div><h2 className={heading}>Khoản thu chi định kỳ</h2>
         <p className={`mt-1 max-w-2xl ${muted}`}>Khoản chi tự tính từ tháng đến hạn; khoản thu khác vẫn ghi nhận khi nhận tiền.</p></div>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={button} onClick={() => onCreate("expense")}>+ Khoản chi</button>
-        <button type="button" className={primary} onClick={() => onCreate("income")}>+ Khoản thu</button>
+        <button type="button" className={button} onClick={() => onCreate("expense")}><NavIcon name="plus" size={18} />Khoản chi</button>
+        <button type="button" className={button} onClick={() => onCreate("income")}><NavIcon name="plus" size={18} />Khoản thu</button>
       </div>
     </div>
-    <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Lọc loại khoản định kỳ">
-      {[["all", `Tất cả (${visibleRules.length})`], ["expense", `Khoản chi (${expense})`], ["income", `Khoản thu (${income})`]].map(([value, label]) =>
-        <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
-          className={`${filter === value ? primary : button} !min-h-9 !rounded-lg !px-3 !text-xs`}>{label}</button>)}
-    </div>
+    <Segmented small label="Lọc loại khoản định kỳ" value={filter} onChange={setFilter} className="mt-4 w-full sm:w-96"
+      options={[{ value: "all", label: "Tất cả", count: visibleRules.length }, { value: "expense", label: "Khoản chi", count: expense }, { value: "income", label: "Khoản thu", count: income }]} />
     {(localError || error) && <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">{localError || error}</p>}
     {filtered.length ? <div className="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
       {paging.visible.map(rule => <article key={rule.id} className="flex flex-wrap items-center gap-3 py-4">
-        <span aria-hidden="true" className={`grid size-10 shrink-0 place-items-center rounded-xl ${recurringType(rule) === "income" ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40" : "bg-rose-100 text-rose-700 dark:bg-rose-950/30"}`}>{recurringType(rule) === "income" ? "↙" : "↗"}</span>
+        <span aria-hidden="true" className={`grid size-10 shrink-0 place-items-center rounded-xl ${recurringType(rule) === "income" ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : "bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300"}`}><NavIcon name="repeat" size={20} /></span>
         <div className="min-w-0 flex-[1_1_200px]">
           <p className="break-words text-sm font-bold">{rule.title}</p>
-          <p className={`mt-1 text-xs ${muted}`}>{recurringType(rule) === "income" ? "Khoản thu" : "Khoản chi"} · Ngày {rule.day} mỗi tháng · {getCategoryById(rule.category).name}</p>
-          <p className={`mt-1 text-xs font-semibold ${rule.active ? "text-emerald-700 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`}>{rule.active ? "Đang lặp" : "Tạm dừng"}{rule.endMonth ? ` · Kết thúc ${rule.endMonth}` : ""}</p>
+          <p className={`mt-1 text-xs ${muted}`}>{getCategoryById(rule.category).name}, ngày {rule.day} mỗi tháng</p>
+          <p className={`mt-1 text-xs font-semibold ${rule.active ? "text-emerald-700 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`}>{rule.active ? "Đang lặp" : "Tạm dừng"}{rule.endMonth ? `, đến hết ${rule.endMonth.split("-").reverse().join("/")}` : ""}</p>
         </div>
         <p className={`font-bold tabular-nums ${recurringType(rule) === "income" ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>{recurringType(rule) === "income" ? "+" : "−"}{formatMoney(rule.amount)}</p>
-        <div className="flex flex-wrap gap-1.5">
-          <button type="button" disabled={busy || Boolean(working)} className={`${button} !min-h-9 !px-3 !text-xs`} onClick={() => setEditing(rule)}>Sửa</button>
-          <button type="button" disabled={busy || Boolean(working)} className={`${button} !min-h-9 !px-3 !text-xs`} onClick={() => apply(onToggle, rule)}>{rule.active ? "Tạm dừng" : "Tiếp tục"}</button>
-          <button type="button" disabled={busy || Boolean(working)} className={`${button} !min-h-9 !px-3 !text-xs`} onClick={() => apply(onRemove, rule)}>Xóa</button>
+        <div className="-mr-2 flex items-center max-sm:ml-auto">
+          <button type="button" disabled={busy || Boolean(working)} className={`${ghost} !min-h-10 !px-3`} onClick={() => apply(onToggle, rule)}>{rule.active ? "Tạm dừng" : "Tiếp tục"}</button>
+          <button type="button" disabled={busy || Boolean(working)} className={iconButton} title="Sửa" aria-label={`Sửa ${rule.title}`} onClick={() => setEditing(rule)}><NavIcon name="edit" size={18} /></button>
+          <button type="button" disabled={busy || Boolean(working)} className={`${iconButton} hover:!text-rose-600`} title="Xóa" aria-label={`Xóa ${rule.title}`} onClick={() => apply(onRemove, rule)}><NavIcon name="trash" size={18} /></button>
         </div>
       </article>)}
       <LoadMoreButton remaining={paging.remaining} batch={10} onClick={paging.loadMore} noun="lịch" />
-    </div> : <div className="mt-5 rounded-xl border border-dashed border-[#dce9df] px-5 py-10 text-center text-sm text-slate-500 dark:border-slate-700">Chưa có lịch phù hợp. Bạn có thể tạo ngay từ nút Thêm giao dịch hoặc tại đây.</div>}
+    </div> : <div className="mt-5 rounded-xl border border-dashed border-slate-200 px-5 py-10 text-center text-sm text-slate-500 dark:text-slate-400 dark:border-slate-700">Chưa có khoản nào. Thêm tiền nhà, tiền mạng hoặc lương để khỏi phải ghi lại mỗi tháng.</div>}
     {editing && <RecurringRuleDialog rule={editing} month={month} onSave={onSave} onClose={() => setEditing(null)}/>}
   </section>;
 }

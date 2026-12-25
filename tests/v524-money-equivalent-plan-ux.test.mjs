@@ -21,7 +21,6 @@ test("Quy đổi nghìn đồng ra VND chính xác, không nhân thêm khi mở 
 
 test("Có một component duy nhất cho dòng Tương đương ở mọi form tiền", () => {
   const equivalent = source("common/MoneyEquivalent.jsx");
-  assert.match(equivalent, /Tương đương:/);
   assert.match(equivalent, /parseThousandsToVnd/);
   assert.match(equivalent, /formatMoney\(amount\)/);
   for (const form of [
@@ -35,16 +34,19 @@ test("Có một component duy nhất cho dòng Tương đương ở mọi form t
     "debts/DebtDetailsDialog.jsx",
     "recurring/RecurringRuleDialog.jsx",
     "settings/MindxIncomePanel.jsx",
-  ]) assert.match(source(form), /<MoneyEquivalent\s+value=/, `Thiếu dòng quy đổi ở ${form}`);
+  ]) assert.match(source(form), /<MoneyEquivalent\s+value=|<MoneyField\s/, `Thiếu dòng quy đổi ở ${form}`);
+  assert.match(source("common/Field.jsx"), /<MoneyEquivalent value=\{value\}/);
 });
 
 test("Popup kế hoạch chia rõ thông tin cơ bản, checklist mở rộng và footer cố định", () => {
   const dialog = source("plans/PlanDialog.jsx");
   const tasks = source("plans/PlanTaskEditor.jsx");
   assert.match(dialog, /<PlanTaskEditor/);
-  assert.match(dialog, /max-h-\[92dvh\]/);
-  assert.match(dialog, /overflow-y-auto/);
-  assert.match(dialog, /<footer/);
+  assert.match(dialog, /<Modal [\s\S]*footer=/);
+  const shell = source("common/Modal.jsx");
+  assert.match(shell, /max-h-\[92dvh\]/);
+  assert.match(shell, /overflow-y-auto/);
+  assert.match(shell, /<footer className="flex shrink-0/);
   assert.match(dialog, /validatePlan/);
   assert.match(dialog, /planFunding/);
   assert.match(tasks, /aria-expanded=\{expanded\}/);

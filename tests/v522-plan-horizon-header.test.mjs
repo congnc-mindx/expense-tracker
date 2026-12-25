@@ -55,7 +55,7 @@ test("Các lựa chọn lọc dùng SmartSelect; nút Mục tiêu nằm trong he
   assert.match(filters, /SmartSelect label="Lọc thời gian kế hoạch"/);
   assert.doesNotMatch(plans, /role="group" aria-label="Trạng thái kế hoạch"/);
   assert.match(plans, /filterPlansByHorizon/);
-  assert.match(plans, /role="tablist" aria-label="Loại kế hoạch"/);
+  assert.match(plans, /<Segmented tabs label="Loại kế hoạch"/);
   assert.doesNotMatch(form, /Chọn loại kế hoạch/);
   assert.match(app, /setGoalAddSignal/);
   assert.match(layout, /"debts", "summary"/);

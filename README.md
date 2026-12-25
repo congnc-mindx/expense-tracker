@@ -24,6 +24,7 @@ Deploy web **không** publish Firestore Rules. Rules được sửa trực tiế
 - **Lịch định kỳ**: đổi số tiền, danh mục, tạm dừng chỉ áp dụng từ tháng hiện tại; đổi tháng bắt đầu/dừng áp dụng cả quá khứ.
 - **Sổ mừng**: “Mình gửi” tính vào chi; “Họ gửi” chỉ để ghi nhớ, không tính vào thu nhập. Đọc trực tiếp từ `socialEntries`, không nhân đôi giao dịch.
 - **Mẫu nhập nhanh**: lưu ở `preferences/quickTemplates`; gợi ý tự sinh từ khoản giống nhau từ 3 lần trong 90 ngày.
+- **Kế hoạch**: đầu việc có chi phí thì mục tiêu = tổng chi phí và “đã chuẩn bị” = các việc đã tick. Không có chi phí thì nhập mục tiêu và ghi tiền để dành (`savedAmount`).
 - **Sổ nợ**: tiền gốc vay/cho vay và các lần trả không tính vào thu chi.
 - **Lương mindX** (từ 11/2026) tính theo tháng làm việc bằng số dự kiến của Salary Tracker.
 - Ô nhập tiền dùng đơn vị nghìn đồng; Firestore luôn lưu số nguyên VND.
@@ -31,3 +32,10 @@ Deploy web **không** publish Firestore Rules. Rules được sửa trực tiế
 ## Khi mất mạng
 
 Xem dữ liệu, thêm/sửa/xóa giao dịch, ngân sách, kế hoạch, Sổ mừng: được, tự đồng bộ sau. Sổ nợ, lịch định kỳ, mục tiêu năm, sao lưu/khôi phục: cần mạng. Đăng xuất xóa dữ liệu lưu trên thiết bị.
+
+## Giao diện
+
+- Màu, bo góc, cỡ chữ: khối `@theme` đầu `src/index.css`. Đổi ở đó là đổi cả web, sáng lẫn tối.
+- Nút, ô nhập, khung: `src/components/finance/ui.js`.
+- Popup: luôn dùng `common/Modal`. Ô tiền: `common/Field` (`MoneyField`). Thanh chọn: `common/Segmented`.
+- Font Plus Jakarta Sans nằm sẵn trong `src/assets/fonts` (giấy phép OFL), không tải từ bên ngoài.

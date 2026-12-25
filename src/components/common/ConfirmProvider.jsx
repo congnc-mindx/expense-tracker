@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { button, primary } from "../finance/ui";
+import NavIcon from "../finance/NavIcon";
+import { button, danger, primary } from "../finance/ui";
 
 const Context = createContext(null);
 
@@ -17,19 +18,19 @@ function ConfirmSurface({ request, finish }) {
     <dialog ref={dialogRef} aria-labelledby="zwhis-confirm-title"
       onCancel={(event) => { event.preventDefault(); finish(false); }}
       onClick={(event) => { if (event.target === dialogRef.current) finish(false); }}
-      className={`${isDark ? "dark" : ""} fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-slate-950/65 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100`} >
+      className={`${isDark ? "dark" : ""} zw-modal fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100`} >
       <div className="p-5 sm:p-6">
         <div className="flex items-start gap-3">
           <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-xl text-xl ${request.destructive ? "bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400" : "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400"}`}>
-            {request.destructive ? "!" : "?"}
+            <NavIcon name={request.destructive ? "trash" : "alert"} size={20} />
           </span>
           <div className="min-w-0"><h2 id="zwhis-confirm-title" className="text-lg font-extrabold">{request.title}</h2>
             <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600 dark:text-slate-300">{request.message}</p>
           </div>
         </div>
-        <div className="mt-6 flex flex-wrap justify-end gap-2">
+        <div className="mt-6 flex flex-wrap justify-end gap-2 max-sm:grid max-sm:grid-cols-2">
           <button type="button" className={button} onClick={() => finish(false)}>{request.cancelLabel || "Hủy"}</button>
-          <button type="button" autoFocus className={request.destructive ? "inline-flex min-h-11 items-center justify-center rounded-xl bg-rose-600 px-5 py-2 text-sm font-bold text-white hover:bg-rose-700 focus-visible:outline-2 focus-visible:outline-rose-500" : primary} onClick={() => finish(true)}>{request.confirmLabel || "Xác nhận"}</button>
+          <button type="button" autoFocus className={request.destructive ? danger : primary} onClick={() => finish(true)}>{request.confirmLabel || "Xác nhận"}</button>
         </div>
       </div>
     </dialog>, document.body,

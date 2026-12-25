@@ -37,7 +37,7 @@ function YearContent({ transactions, userId, year, view, goalAddSignal = 0 }) {
           {error}
         </p>
       )}
-      {loading && <p className="text-sm text-slate-500">Đang tải kế hoạch năm…</p>}
+      {loading && <p className="text-sm text-slate-500 dark:text-slate-400">Đang tải kế hoạch năm…</p>}
       {view !== "table" && <>
         <PeriodHero income={summary.income} expense={summary.expense}
           previousIncome={analytics.previousIncome} previousExpense={analytics.previousExpense} compareLabel={year === new Date().getFullYear() ? `so với cả năm ${year - 1}` : `so với ${year - 1}`}
@@ -50,7 +50,7 @@ function YearContent({ transactions, userId, year, view, goalAddSignal = 0 }) {
         <CashflowCard title={`Dòng tiền 12 tháng năm ${year}`} rows={analytics.rows.map((r) => ({ ...r, title: `Tháng ${r.month}` }))}
           accumulated={analytics.accumulated.map((r) => ({ ...r, title: `Tháng ${r.month}` }))} />
         <CategoryHeatmap rows={analytics.categoryMonths} getCategoryById={getCategoryById} />
-        <div className="grid min-w-0 items-start gap-3 sm:gap-5 xl:grid-cols-2">
+        <div className="grid min-w-0 gap-3 sm:gap-5 xl:grid-cols-2">
           <CategoryVisual title="Danh mục chi trong năm" categories={analytics.categories} previous={analytics.previousCategories} getCategoryById={getCategoryById} />
           <div className="grid min-w-0 gap-3 sm:gap-5">
             <TopExpenses items={analytics.topExpenses} getCategoryById={getCategoryById} title="Khoản chi lớn nhất năm" />
@@ -71,7 +71,7 @@ function YearContent({ transactions, userId, year, view, goalAddSignal = 0 }) {
           {summary.rows.map((row) => (
             <button key={row.month} type="button" onClick={() => setEditingMonth(row.month)} disabled={loading || Boolean(error)}
               aria-label={`Sửa mục tiêu tháng ${row.month}`}
-              className={`grid gap-2 rounded-2xl border border-[#dce9df] bg-white p-3 text-left transition active:bg-emerald-50 dark:border-slate-800 dark:bg-slate-900 ${row.future ? "opacity-60" : ""}`}>
+              className={`grid gap-2 rounded-2xl border border-slate-200 bg-white p-3 text-left transition active:bg-emerald-50 dark:border-slate-800 dark:bg-slate-900 ${row.future ? "opacity-60" : ""}`}>
               <span className="flex items-center justify-between gap-2">
                 <span className="text-sm font-extrabold">Tháng {row.month}</span>
                 <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${row.reached ? "bg-green-100 text-green-800 dark:bg-emerald-950 dark:text-emerald-300" : "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"}`}>{row.status}</span>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { panel, muted } from "../finance/ui";
+import { heading, panel, muted } from "../finance/ui";
 import { formatMoney } from "../../utils/money";
 
 // Categorical slots in fixed order (validated light palette from the dataviz method); the
@@ -20,7 +20,7 @@ export function CategoryVisual({ title = "Cơ cấu chi tiêu", categories, prev
   const before = new Map((previous || []).map((c) => [c.id, c.amount]));
   return <section className={`${panel} grid content-start gap-3`} aria-label={title}>
     <div className="flex items-center justify-between gap-2">
-      <h2 className="text-sm font-extrabold sm:text-base">{title}</h2>
+      <h2 className={heading}>{title}</h2>
       {total > 0 && <span className="text-xs font-bold tabular-nums text-rose-600 dark:text-rose-400">{formatMoney(total)}</span>}
     </div>
     {total <= 0 ? <p className={muted}>Chưa có chi tiêu thực tế để phân tích.</p> : <>
@@ -44,7 +44,7 @@ export function CategoryVisual({ title = "Cơ cấu chi tiêu", categories, prev
       </ul>
       {categories.length > maxShown && <button type="button" onClick={() => setExpanded((v) => !v)} className="justify-self-start text-xs font-bold text-emerald-700 hover:underline dark:text-emerald-400">
         {expanded ? "Thu gọn" : `Xem thêm ${categories.length - maxShown} danh mục (${formatMoney(remaining)})`}</button>}
-      {previous && <p className="text-[11px] text-slate-500 dark:text-slate-400">▲▼ so với kỳ trước · tăng chi tô đỏ, giảm chi tô xanh.</p>}
+      {previous && <p className="text-[11px] text-slate-500 dark:text-slate-400">▲▼ so với kỳ trước: tăng chi tô đỏ, giảm chi tô xanh.</p>}
     </>}
   </section>;
 }

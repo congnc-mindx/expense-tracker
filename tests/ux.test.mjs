@@ -7,14 +7,15 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf
 test("Đăng nhập không còn chiều cao cố định 780px trên laptop", () => {
   const login = read("src/auth/LoginPage.jsx");
   assert.doesNotMatch(login, /min-h-\[780px\]/);
-  assert.match(login, /lg:h-dvh/);
+  assert.match(login, /min-h-dvh/);
   assert.match(login, /browserLocalPersistence/);
   assert.match(login, /browserSessionPersistence/);
 });
 
 test("Form thu chi và sổ mừng cùng dùng hook đóng modal khi chạm backdrop", () => {
-  assert.match(read("src/components/finance/TransactionModal.jsx"), /useModalDialog/);
-  assert.match(read("src/components/social/SocialEntryModal.jsx"), /useModalDialog/);
+  assert.match(read("src/components/finance/TransactionModal.jsx"), /<Modal /);
+  assert.match(read("src/components/social/SocialEntryModal.jsx"), /<Modal /);
+  assert.match(read("src/components/common/Modal.jsx"), /useModalDialog\(onClose, busy\)/);
   const behavior = read("src/components/common/useModalDialog.js");
   assert.match(behavior, /pointerdown/);
   assert.match(behavior, /getBoundingClientRect/);

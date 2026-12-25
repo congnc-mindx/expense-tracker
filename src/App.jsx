@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { doc, runTransaction } from "firebase/firestore";
 import { db } from "./firebase/client";
 import { useTransactions } from "./hooks/useTransactions";
@@ -32,6 +32,8 @@ import { buildQuickItems, templateKey, validateTemplate } from "./utils/quickTem
 import { reviseRecurringRule } from "./utils/recurringRevision";
 import { applyTheme, storedDark } from "./utils/theme";
 import { formatMoney } from "./utils/money";
+import { withPageTransition } from "./utils/viewTransition";
+import PageSkeleton from "./components/common/PageSkeleton";
 import { button } from "./components/finance/ui";
 
 // Everyday pages ship in the first bundle; the rest is fetched once the browser is idle.
@@ -63,12 +65,11 @@ function FinanceApp({ user, onSignOut, signingOut, logoutError }) {
   const [transactionType, setTransactionType] = useState("expense");
   // Compatibility: dashboard shortcuts still navigate using old page IDs.
   function navigate(nextPage) {
-    if (nextPage === "income" || nextPage === "expense") {
-      setTransactionType(nextPage);
-      setPage("transactions");
-      return;
-    }
-    setPage(nextPage);
+    withPageTransition(() => {
+      const entries = nextPage === "income" || nextPage === "expense";
+      if (entries) setTransactionType(nextPage);
+      setPage(entries ? "transactions" : nextPage);
+    });
   }
   const [month, setMonth] = useState(() => localDate().slice(0, 7));
   const [today, setToday] = useState(localDate);
@@ -88,6 +89,9 @@ function FinanceApp({ user, onSignOut, signingOut, logoutError }) {
   }, []);
   const [modal, setModal] = useState(null);
   const [managingQuick, setManagingQuick] = useState(false);
+  // A tapped alert opens that very debt or plan, not just its page.
+  const [focusItem, setFocusItem] = useState(null);
+  const clearFocus = useCallback(() => setFocusItem(null), []);
   useEffect(() => {
     // Back must never leave a form floating over a different page.
     const closeModal = () => { setModal(null); setManagingQuick(false); };
@@ -164,12 +168,14 @@ function FinanceApp({ user, onSignOut, signingOut, logoutError }) {
     const currentBudget = resolveMonthlyBudget(budgetStore.rows, today.slice(0, 7)).budget;
     const recurring = [shiftMonth(today.slice(0, 7), -1), today.slice(0, 7)].flatMap((key) => recurringForMonth(recurringRules, key, transactions));
     return buildNotifications({
+      plans: plansStore.rows,
       debts: debtsStore.rows, today, recurring, transactions: combinedTransactions,
       budget: validBudget(currentBudget) ? currentBudget : null,
       categoryName: (id) => categoryConfig.expense.find((c) => c.id === id)?.name || id,
     });
-  }, [debtsStore.rows, budgetStore.rows, combinedTransactions, categoryConfig, today, recurringRules, transactions]);
+  }, [debtsStore.rows, budgetStore.rows, combinedTransactions, categoryConfig, today, recurringRules, transactions, plansStore.rows]);
   function openNotification(item) {
+    if (item.openId) setFocusItem({ page: item.page, id: item.openId });
     if (item.month) setMonth(item.month);
     navigate(item.page);
   }
@@ -267,7 +273,7 @@ function FinanceApp({ user, onSignOut, signingOut, logoutError }) {
   }
   return <CategoryProvider config={categoryConfig}><FinanceLayout notifications={notifications} onNotificationSelect={openNotification} page={page} onNavigate={navigate} month={month} onMonthChange={setMonth} dark={dark} onThemeChange={toggleTheme}
     summaryMode={summaryMode} summaryYear={summaryYear} onSummaryYearChange={(y)=>setSummaryYear(clampYear(y))}
-    addLabel={page === "summary" && summaryMode === "twelve" ? "+ Lập mục tiêu" : page === "plans" ? "+ Tạo kế hoạch" : page === "transactions" && transactionType === "recurring" ? "+ Thêm định kỳ" : undefined}
+    addLabel={page === "summary" && summaryMode === "twelve" ? "Lập mục tiêu" : page === "plans" ? "Tạo kế hoạch" : page === "transactions" && transactionType === "recurring" ? "Thêm định kỳ" : undefined}
     onAdd={() => page === "summary" && summaryMode === "twelve" ? setGoalAddSignal((n) => n + 1) : page === "plans" ? setPlanAddSignal((n) => n + 1) : page === "social" ? setSocialAddSignal((n) => n + 1) : page === "debts" ? setDebtAddSignal((n) => n + 1) : setModal({ type: page === "transactions" && transactionType !== "recurring" ? transactionType : "expense", recurring: page === "transactions" && transactionType === "recurring" })} onSignOut={onSignOut} signingOut={signingOut} logoutError={logoutError} user={user}>
     {themeError && <p role="alert" className="mb-5 rounded-xl bg-amber-50 p-4 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">{themeError}</p>}
     {!online && <p role="status" className={warningBar}><span>Đang ngoại tuyến. Bạn vẫn xem và thêm giao dịch được; dữ liệu sẽ đồng bộ khi có mạng.</span></p>}
@@ -277,13 +283,13 @@ function FinanceApp({ user, onSignOut, signingOut, logoutError }) {
       <button type="button" className={`${button} !min-h-9 !px-3 !text-xs`} onClick={() => navigate("settings")}>Kiểm tra kết nối</button></div>}
     {readError && <div role="alert" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-rose-50 p-4 text-sm text-rose-700 dark:bg-rose-950 dark:text-rose-200"><span>{readError}</span>
       <button type="button" className={`${button} !min-h-9 !px-3 !text-xs`} onClick={() => window.location.reload()}>Tải lại</button></div>}
-    {busy ? <div className={loadingCard}>Đang tải dữ liệu…</div> :
+    {busy ? <div aria-busy="true"><PageSkeleton /></div> :
       readError && !hasData ? null : waitingFirstSync ? <div className={loadingCard}>Thiết bị này chưa có dữ liệu. Hãy kết nối Internet để tải lần đầu.</div> :
-      <ErrorBoundary resetKey={page}><Suspense fallback={<div className={loadingCard}>Đang mở trang…</div>}>
+      <ErrorBoundary resetKey={page}><Suspense fallback={<PageSkeleton label="Đang mở trang…" />}>
         {page === "settings" && <SettingsPage user={user} dark={dark} onThemeChange={toggleTheme} categoryConfig={categoryConfig} onSaveCategories={saveCategories} usedCategoryIds={usedCategoryIds} mindx={mindx} transactions={transactions} />}
         {page === "social" && <SocialLedgerPage store={socialStore} addSignal={socialAddSignal} />}
-        {page === "debts" && <DebtsPage store={debtsStore} today={today} month={month} addSignal={debtAddSignal} />}
-        {page === "plans" && (plansStore.loading ? <div className={loadingCard}>Đang tải kế hoạch…</div> : <PlansPage store={plansStore} addSignal={planAddSignal} />)}
+        {page === "debts" && <DebtsPage store={debtsStore} today={today} month={month} addSignal={debtAddSignal} focusId={focusItem?.page === "debts" ? focusItem.id : null} onFocused={clearFocus} />}
+        {page === "plans" && (plansStore.loading ? <PageSkeleton label="Đang tải kế hoạch…" /> : <PlansPage store={plansStore} addSignal={planAddSignal} focusId={focusItem?.page === "plans" ? focusItem.id : null} onFocused={clearFocus} />)}
         {page === "overview" && <OverviewPage rows={rows} allTransactions={combinedTransactions} month={month} today={today} onMonthChange={setMonth} budget={budget} onNavigate={navigate} quickItems={quickItems} onQuick={(item) => recordQuick(item)} onManageQuick={() => setManagingQuick(true)} />}
         {page === "transactions" && <TransactionsWorkspace type={transactionType} onTypeChange={setTransactionType} month={month} rows={listRows} allRows={allRows} recurringRules={recurringRules}
           recurringActions={{save:saveRecurringRule,remove:deleteRecurringRule,toggle:toggleRecurringRule,busy:recurringBusy,error:recurringError}}

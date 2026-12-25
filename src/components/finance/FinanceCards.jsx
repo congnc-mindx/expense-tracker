@@ -1,33 +1,16 @@
-import { panel, muted } from "./ui";
 import { formatMoney } from "../../utils/money.js";
-export default function FinanceCards({ items, columns = 4, compact = false }) {
-  const colors = {
-    green: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-    red: "bg-rose-500/10 text-rose-600 dark:text-rose-400",
-    blue: "bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
-    amber: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
-  };
-  return (
-    <div className={`grid min-w-0 gap-2 sm:gap-3 ${compact ? "grid-cols-2 [&>*:last-child:nth-child(odd)]:col-span-2 lg:[&>*:last-child:nth-child(odd)]:col-span-1" : "grid-cols-1"} ${columns === 3 ? "lg:grid-cols-3" : columns === 5 ? "sm:grid-cols-3 xl:grid-cols-5" : "sm:grid-cols-2 xl:grid-cols-4"}`}>
-      {items.map(({ label, value, color = "blue", hint, symbol = "◈", desktopOnly = false }) => (
-        <section key={label} className={`${compact ? `${panel} !p-3 sm:!p-4` : panel} ${desktopOnly ? "max-sm:!hidden" : ""}`}>
-          <div className={`${compact ? "mb-2" : "mb-4"} flex items-center gap-2 sm:gap-3`}>
-            <span
-              aria-hidden="true"
-              className={`grid ${compact ? "size-8 text-base max-sm:hidden" : "size-10 text-xl"} shrink-0 place-items-center rounded-xl ${colors[color]}`}
-            >
-              {symbol}
-            </span>
-            <h2 className={`font-semibold text-slate-500 dark:text-slate-400 ${compact ? "text-xs leading-tight sm:text-sm" : "text-sm"}`}>
-              {label}
-            </h2>
-          </div>
-          <p className={`break-words font-extrabold tracking-tight tabular-nums ${compact ? "text-lg sm:text-xl" : "text-2xl"}`}>
-            {typeof value === "number" ? formatMoney(value) : value}
-          </p>
-          {hint && <p className={`mt-2 ${muted}`}>{hint}</p>}
-        </section>
-      ))}
-    </div>
-  );
+
+const TONE = { green: "text-emerald-700 dark:text-emerald-400", red: "text-rose-600 dark:text-rose-400", amber: "text-amber-700 dark:text-amber-400" };
+const COLUMNS = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "xl:grid-cols-4" };
+
+/** Key figures as one ledger strip split by hairlines: they belong together, so they share one surface. */
+export default function FinanceCards({ items, columns = 4 }) {
+  return <dl className={`grid min-w-0 grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 dark:border-slate-800 dark:bg-slate-800 ${COLUMNS[columns]}`}>
+    {items.map(({ label, value, color, hint, desktopOnly = false, wide = false }) => <div key={label}
+      className={`min-w-0 bg-white px-4 py-3.5 dark:bg-slate-900 sm:px-5 sm:py-4 ${wide ? "max-sm:col-span-2" : ""} ${desktopOnly ? "max-sm:hidden" : ""}`}>
+      <dt className="text-[13px] leading-5 text-slate-600 dark:text-slate-300">{label}</dt>
+      <dd className={`mt-0.5 break-words text-lg font-bold leading-7 tracking-tight tabular-nums sm:text-xl ${TONE[color] || ""}`}>{typeof value === "number" ? formatMoney(value) : value}</dd>
+      {hint && <dd className="text-xs leading-5 text-slate-500 dark:text-slate-400">{hint}</dd>}
+    </div>)}
+  </dl>;
 }

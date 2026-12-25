@@ -28,7 +28,7 @@ export default function MindxIncomePanel({ mindx, uid, period, transactions, cat
   return <section className={panel}>
     <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
       <div><h2 className="text-lg font-bold">Thu nhập mindX</h2>
-        <p className={`mt-1 ${muted}`}>Đồng bộ dự kiến từ Salary Tracker · Kỳ {period.slice(5)}/{period.slice(0, 4)}</p></div>
+        <p className={`mt-1 ${muted}`}>Lương dự kiến từ Salary Tracker, kỳ {period.slice(5)}/{period.slice(0, 4)}</p></div>
       {mindx.account ? <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300">Đã kết nối</span> : null}
     </div>
     {!mindx.configured ? <p className={muted}>Chưa thiết lập các biến VITE_MINDX_FIREBASE_* trong cấu hình zWhisFlow. Xem hướng dẫn đi kèm bản vá.</p>
@@ -45,7 +45,7 @@ export default function MindxIncomePanel({ mindx, uid, period, transactions, cat
               <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800"><p className="text-xs text-slate-500 dark:text-slate-400">Công việc xác nhận</p><p className="mt-1 break-words text-base font-extrabold sm:text-lg">{formatMoney(row.confirmedWork)}</p></div>
             </div>
             <p className={`text-xs ${muted}`}>“Công việc xác nhận” không có nghĩa đã nhận lương. Chỉ “Ghi đã nhận” mới cộng vào thực thu.</p>
-            {paid ? <p className="rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">✓ Đã ghi nhận {formatMoney(paid.amount)} ngày {paid.date?.split("-").reverse().join("/")}. Muốn thay đổi, hãy sửa ở danh sách Khoản thu.</p> : row.expectedIncome > 0 ? <form className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end" onSubmit={(event) => { event.preventDefault(); act(async () => {
+            {paid ? <p className="rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">Đã ghi nhận {formatMoney(paid.amount)} ngày {paid.date?.split("-").reverse().join("/")}. Muốn thay đổi, hãy sửa ở danh sách Khoản thu.</p> : row.expectedIncome > 0 ? <form className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end" onSubmit={(event) => { event.preventDefault(); act(async () => {
               const value = parseThousandsToVnd(amountText);
               if (!Number.isSafeInteger(value) || value <= 0) throw new Error("Nhập số tiền hợp lệ theo nghìn đồng.");
               await recordSalaryPayment({ uid, salaryUid: mindx.account.uid, period, row, amount: value, date, categoryId, existing: transactions });

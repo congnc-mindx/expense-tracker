@@ -98,6 +98,6 @@ test("Sidebar, realtime Firestore, popup dùng chung và xác nhận xóa nợ �
   assert.match(source("hooks/useDebts.js"), /runTransaction/);
   assert.match(source("hooks/useDebts.js"), /useCloudCollection\(uid, "debts"\)/);
   assert.match(source("pages/DebtsPage.jsx"), /useIncrementalList/);
-  assert.match(source("components/debts/DebtFormDialog.jsx"), /useModalDialog/);
+  assert.match(source("components/debts/DebtFormDialog.jsx"), /<Modal /);
   assert.match(source("components/debts/DebtDetailsDialog.jsx"), /useConfirm/);
 });

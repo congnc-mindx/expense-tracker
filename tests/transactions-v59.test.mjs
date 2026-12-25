@@ -29,8 +29,8 @@ test("Hai tab Khoản thu, Khoản chi dùng lại TransactionsPage, giữ sửa
   const workspace = read("src/components/finance/TransactionsWorkspace.jsx");
   assert.match(workspace, /Khoản thu/);
   assert.match(workspace, /Khoản chi/);
-  assert.match(workspace, /role="tablist"/);
-  assert.match(workspace, /aria-selected=/);
+  assert.match(workspace, /<Segmented tabs/);
+  assert.match(workspace, /controls="transaction-panel"/);
   assert.match(workspace, /<TransactionsPage/);
   assert.match(workspace, /onEdit=\{onEdit\}/);
   assert.match(workspace, /onDelete=\{onDelete\}/);

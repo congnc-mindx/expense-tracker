@@ -9,7 +9,7 @@ test("Tổng kết Mục tiêu dùng popup mục tiêu, không hiện nút thêm
   const layout = read("src/components/finance/FinanceLayout.jsx");
   const app = read("src/App.jsx");
   assert.match(layout, /"debts", "summary"/);
-  assert.match(app, /summaryMode === "twelve" \? "\+ Lập mục tiêu"/);
+  assert.match(app, /summaryMode === "twelve" \? "Lập mục tiêu"/);
   assert.match(app, /setGoalAddSignal/);
   assert.doesNotMatch(read("src/pages/SettingsPage.jsx"), /yearGoals/);
   assert.match(read("src/pages/YearSummaryPage.jsx"), /YearGoalsDialog/);
@@ -49,7 +49,7 @@ test("Sổ mừng cho click toàn bộ dòng, giữ màu vàng/xanh tương thí
   assert.match(table, /dark:text-amber-400/);
   assert.match(table, /dark:text-emerald-400/);
   assert.doesNotMatch(table, /Xem \/ Sửa/);
-  assert.match(history, /bg-amber-50/);
+  assert.match(history, /text-amber-700 dark:text-amber-400/);
   assert.match(chips, /ResizeObserver/);
 });
 

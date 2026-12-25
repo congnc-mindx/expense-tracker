@@ -1,7 +1,9 @@
 import { EXPENSE_CATEGORIES, EXPENSE_GROUPS, INCOME_CATEGORIES } from "../data/defaultSettings.js";
 
-const AUTO_EXPENSE = { id: "social_ledger_expense", name: "Mừng & thăm hỏi", groupId: "relationships", icon: "♡", type: "expense", locked: true };
-const AUTO_INCOME = { id: "social_ledger_income", name: "Mừng & thăm hỏi", groupId: "income", icon: "♡", type: "income", locked: true };
+// Plain symbols from early versions: each phone drew them differently.
+const OLD_ICONS = { "↙": "💵", "♡": "🧧" };
+const AUTO_EXPENSE = { id: "social_ledger_expense", name: "Mừng & thăm hỏi", groupId: "relationships", icon: "🧧", type: "expense", locked: true };
+const AUTO_INCOME = { id: "social_ledger_income", name: "Mừng & thăm hỏi", groupId: "income", icon: "🧧", type: "income", locked: true };
 export const defaultCategoryConfig = () => ({
   groups: EXPENSE_GROUPS.map((item) => ({ ...item })),
   expense: [...EXPENSE_CATEGORIES.map((item) => ({ ...item })), AUTO_EXPENSE],
@@ -16,7 +18,7 @@ export function validateCategoryConfig(data) {
   if (new Set(ids).size !== ids.length || !groups.every((g) => text(g.id) && text(g.name))) throw new Error("Tên hoặc mã nhóm bị trùng/không hợp lệ.");
   const normalize = (items, type) => items.map((c) => ({
     id: String(c.id), name: String(c.name || "").trim(), groupId: type === "income" ? "income" : String(c.groupId),
-    icon: String(c.icon || "•").slice(0, 8), type, hidden: Boolean(c.hidden), locked: Boolean(c.locked),
+    icon: (OLD_ICONS[c.icon] || String(c.icon || "•")).slice(0, 8), type, hidden: Boolean(c.hidden), locked: Boolean(c.locked),
   }));
   const expense = normalize(data.expense, "expense");
   const income = normalize(data.income, "income");

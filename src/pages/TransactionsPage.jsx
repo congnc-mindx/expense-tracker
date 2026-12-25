@@ -2,12 +2,13 @@ import { useState } from "react";
 import SmartSelect from "../components/common/SmartSelect";
 import FinanceCards from "../components/finance/FinanceCards";
 import TransactionList from "../components/finance/TransactionList";
-import { panel, input, muted } from "../components/finance/ui";
+import { panel } from "../components/finance/ui";
 import { useCategories } from "../context/CategoryContext";
 import { isActual, normalize } from "../utils/finance";
 import { formatMoney } from "../utils/money.js";
 import useIncrementalList from "../components/common/useIncrementalList";
 import LoadMoreButton from "../components/common/LoadMoreButton";
+import SearchInput from "../components/common/SearchInput";
 import MobileFilters from "../components/common/MobileFilters";
 
 export default function TransactionsPage({ type, rows, allRows = rows, onEdit, onDelete, onSocialNavigate, onRecurringPayment }) {
@@ -59,31 +60,20 @@ export default function TransactionsPage({ type, rows, allRows = rows, onEdit, o
       />
       <section className={panel}>
         <div className="mb-3 grid gap-2 sm:mb-5 sm:gap-3 sm:grid-cols-2 md:grid-cols-[2fr_1fr_1fr]">
-          <label className={`grid gap-2 ${muted} sm:col-span-2 md:col-span-1`}>
-            <span className="sr-only sm:not-sr-only">Tìm giao dịch</span>
-            <input
-              type="search"
-              value={query}
-              placeholder="Ghi chú, danh mục…"
-              onChange={(e) => setQuery(e.target.value)}
-              className={input}
-            />
-          </label>
+          <SearchInput aria-label="Tìm giao dịch" value={query} onChange={setQuery} placeholder="Tìm theo ghi chú, danh mục" className="sm:col-span-2 md:col-span-1" />
           <MobileFilters active={(category !== "all") + (status !== "all")} onReset={() => { setCategory("all"); setStatus("all"); }}>
-          <label className={`grid gap-2 ${muted}`}>
-            Danh mục
+          <div className="min-w-0">
             <SmartSelect label="Danh mục" value={category} onChange={(v) => {setCategory(v);}} options={[{value:"all",label:"Tất cả danh mục"}, ...categories.filter((cat)=>!cat.hidden || all.some((tx)=>tx.category===cat.id)).map((cat)=>({value:cat.id,label:getCategoryById(cat.id).name}))]}/>
-          </label>
-          <label className={`grid gap-2 ${muted}`}>
-            Trạng thái
+          </div>
+          <div className="min-w-0">
             <SmartSelect label="Trạng thái" value={status} onChange={(v)=>{setStatus(v);}} options={[{value:"all",label:"Tất cả trạng thái"},{value:"actual",label:type === "income" ? "Đã nhận" : "Đã chi"},{value:"planned",label:"Dự kiến / chưa đến ngày"}]}/>
-          </label>
+          </div>
           </MobileFilters>
         </div>
-        <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <span role="status">{filtered.length} khoản{everyMonth ? " trong mọi tháng" : " trong tháng"}{query || category !== "all" || status !== "all" ? ` · tổng ${formatMoney(filtered.reduce((sum, tx) => sum + tx.amount, 0))}` : ""}</span>
-          <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
-            <input type="checkbox" className="size-4 accent-emerald-600" checked={everyMonth} onChange={(event) => setEveryMonth(event.target.checked)} />Tìm mọi tháng
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[13px] text-slate-600 dark:text-slate-300">
+          <span role="status">{filtered.length} khoản{everyMonth ? " trong mọi tháng" : ""}{query || category !== "all" || status !== "all" ? `, tổng ${formatMoney(filtered.reduce((sum, tx) => sum + tx.amount, 0))}` : ""}</span>
+          <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm font-medium">
+            <input type="checkbox" checked={everyMonth} onChange={(event) => setEveryMonth(event.target.checked)} />Tìm mọi tháng
           </label>
         </div>
         <TransactionList

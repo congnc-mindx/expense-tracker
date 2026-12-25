@@ -19,9 +19,9 @@ export function getBudgetProgress(spent, total) {
   const tone = ratio <= 50 ? "green" : ratio <= 80 ? "yellow" : "red";
   const palette = {
     green: {
-      textClass: "text-[#368453] dark:text-emerald-400",
-      barClass: "bg-[#4caa71] dark:bg-emerald-500",
-      badgeClass: "bg-[#eaf5ed] text-[#35714b] dark:bg-emerald-950/40 dark:text-emerald-300",
+      textClass: "text-emerald-700 dark:text-emerald-400",
+      barClass: "bg-emerald-500 dark:bg-emerald-500",
+      badgeClass: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300",
       label: "Trong hạn mức", shortLabel: "An toàn",
     },
     yellow: {

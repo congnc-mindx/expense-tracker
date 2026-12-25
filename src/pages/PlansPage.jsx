@@ -6,10 +6,14 @@ import { filterPlansByPeriod } from "../utils/planPeriods";
 import { localDate } from "../utils/finance";
 import LoadMoreButton from "../components/common/LoadMoreButton";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { panel, button, primary, muted } from "../components/finance/ui";
+import Segmented from "../components/common/Segmented";
+import Meter from "../components/common/Meter";
+import NavIcon from "../components/finance/NavIcon";
+import { panel, button, iconButton, primary, muted } from "../components/finance/ui";
 import { useConfirm } from "../components/common/ConfirmProvider";
 import { formatMoney } from "../utils/money";
-import { filteredPlans, planCategory, planDocument, planProgress, planStatus, planSummary, planTasksProgress } from "../utils/plans";
+import { useToast } from "../components/common/ToastProvider";
+import { filteredPlans, planCategory, planDocument, planProgress, planSavingsPatch, planStatus, planUsesFund, planSummary, planTasksProgress } from "../utils/plans";
 import PlanDialog from "../components/plans/PlanDialog";
 import CelebrationDialog from "../components/plans/CelebrationDialog";
 import PlanDetailsDialog from "../components/plans/PlanDetailsDialog";
@@ -19,56 +23,44 @@ function PlanCard({ plan, busy, onView, onEdit, onToggleCompleted, onToggleTask 
   const progress = planProgress(plan);
   const tasks = planTasksProgress(plan);
   const completed = planStatus(plan) === "completed";
-  const category = planCategory(plan.category);
   const ready = !completed && progress.remaining === 0;
-  return <article className={`${panel} flex min-w-0 flex-col gap-3.5 ${completed ? "opacity-80" : ""}`}>
-    <button type="button" className="flex min-w-0 items-start gap-3 text-left focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-emerald-600" onClick={() => onView(plan)}>
-      <span aria-hidden="true" className={`grid size-11 shrink-0 place-items-center rounded-xl text-xl ${completed ? "bg-emerald-700 text-white" : "bg-[#eef6ef] text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"}`}>{completed ? "✓" : category.icon}</span>
-      <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">{category.label}
-          {ready && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">Đủ tiền</span>}
-        </span>
-        <span className={`mt-0.5 block break-words text-base font-extrabold leading-snug sm:text-lg ${completed ? "line-through decoration-slate-400" : ""}`}>{plan.title}</span>
-      </span>
-    </button>
-
-    <div className="grid gap-2">
-      <div className="flex items-end justify-between gap-2">
-        <p className="min-w-0 text-sm tabular-nums"><strong className="text-lg font-extrabold text-emerald-700 dark:text-emerald-400">{formatMoney(progress.prepared)}</strong>
-          <span className="text-slate-500 dark:text-slate-400"> / {formatMoney(plan.targetAmount)}</span></p>
-        <span className="shrink-0 text-sm font-extrabold tabular-nums">{progress.percentage}%</span>
-      </div>
-      <div role="progressbar" aria-label={`Tiến độ chuẩn bị tiền cho ${plan.title}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.width} className="h-2.5 overflow-hidden rounded-full bg-[#e5efe7] dark:bg-slate-800">
-        <div className="h-full rounded-full bg-emerald-500 transition-[width]" style={{ width: `${progress.width}%` }} />
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <ScheduleLine plan={plan} />
-        {!completed && progress.remaining > 0 && <span className="text-xs font-semibold tabular-nums text-slate-600 dark:text-slate-300">Còn thiếu {formatMoney(progress.remaining)}</span>}
-      </div>
+  return <article className={`${panel} flex min-w-0 flex-col gap-4 sm:!p-5`}>
+    <div className="flex min-w-0 items-start gap-2">
+      <button type="button" className="group min-w-0 flex-1 text-left focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-600" onClick={() => onView(plan)} aria-label={`Xem chi tiết ${plan.title}`}>
+        <span className="block text-[13px] text-slate-500 dark:text-slate-400">{planCategory(plan.category).label}</span>
+        <span className={`block break-words text-lg font-bold leading-6 tracking-tight group-hover:text-emerald-700 dark:group-hover:text-emerald-400 ${completed ? "text-slate-500 dark:text-slate-400" : ""}`}>{plan.title}</span>
+      </button>
+      {(ready || completed) && <span className="shrink-0 rounded-md bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">{completed ? "Hoàn thành" : "Đủ tiền"}</span>}
+      <button type="button" disabled={busy} className={`${iconButton} -mr-2 -mt-1.5`} title="Sửa" aria-label={`Sửa ${plan.title}`} onClick={() => onEdit(plan)}><NavIcon name="edit" size={18} /></button>
     </div>
 
-    {plan.tasks?.length > 0 && <div className="grid gap-1.5 border-t border-[#edf2ee] pt-3 dark:border-slate-800">
-      <p className="text-xs font-bold text-slate-500 dark:text-slate-400">Việc cần làm · {tasks.done}/{tasks.total}</p>
-      {plan.tasks.slice(0, 3).map((task) => <label key={task.id} className="flex min-h-9 min-w-0 cursor-pointer items-center gap-2.5 rounded-lg text-sm">
-        <input type="checkbox" checked={Boolean(task.done)} disabled={busy || completed} onChange={(event) => onToggleTask(plan, task.id, event.target.checked)} className="size-[18px] shrink-0 accent-emerald-600" />
-        <span className={`min-w-0 flex-1 truncate ${task.done ? "text-slate-500 line-through" : ""}`}>{task.title}</span>
-        {Number(task.estimatedAmount) > 0 && <span className={`shrink-0 text-xs tabular-nums ${task.done ? "font-semibold text-emerald-700 dark:text-emerald-400" : "text-slate-500 dark:text-slate-400"}`}>{formatMoney(Number(task.estimatedAmount))}</span>}
+    <div>
+      <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 tabular-nums"><strong className="text-2xl font-extrabold tracking-tight">{formatMoney(progress.prepared)}</strong>
+        <span className="text-sm text-slate-500 dark:text-slate-400">trên {formatMoney(plan.targetAmount)}</span><span className="ml-auto text-sm font-bold">{progress.percentage}%</span></p>
+      <Meter className="mt-2.5" value={progress.width} label={`Tiến độ chuẩn bị tiền cho ${plan.title}`} />
+      <ScheduleLine plan={plan} className="mt-2" />
+    </div>
+
+    {plan.tasks?.length > 0 && <div className="border-t border-slate-100 pt-3 dark:border-slate-800">
+      <p className="text-[13px] text-slate-500 dark:text-slate-400">Đã xong {tasks.done}/{tasks.total} việc</p>
+      {plan.tasks.slice(0, 3).map((task) => <label key={task.id} className="-mx-2 flex min-h-10 min-w-0 cursor-pointer items-center gap-3 rounded-lg px-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800/60">
+        <input type="checkbox" checked={Boolean(task.done)} disabled={busy || completed} onChange={(event) => onToggleTask(plan, task.id, event.target.checked)} />
+        <span className={`min-w-0 flex-1 truncate ${task.done ? "text-slate-500 line-through dark:text-slate-400" : ""}`}>{task.title}</span>
+        {Number(task.estimatedAmount) > 0 && <span className="shrink-0 text-[13px] tabular-nums text-slate-600 dark:text-slate-300">{formatMoney(Number(task.estimatedAmount))}</span>}
       </label>)}
-      {plan.tasks.length > 3 && <button type="button" className="text-left text-xs font-semibold text-emerald-700 hover:underline dark:text-emerald-400" onClick={() => onView(plan)}>+{plan.tasks.length - 3} việc khác</button>}
+      {plan.tasks.length > 3 && <button type="button" className="min-h-9 text-[13px] font-semibold text-emerald-700 hover:underline dark:text-emerald-400" onClick={() => onView(plan)}>Xem {plan.tasks.length - 3} việc nữa</button>}
     </div>}
 
-    <div className="mt-auto grid grid-cols-[1fr_auto_auto] gap-2 border-t border-[#edf2ee] pt-3 dark:border-slate-800">
-      <button type="button" disabled={busy} onClick={() => onToggleCompleted(plan, !completed)}
-        className={`${completed ? button : ready ? primary : button} !min-h-10 !px-3 ${!completed && !ready ? "!text-emerald-700 dark:!text-emerald-400" : ""}`}>
-        {completed ? "↺ Mở lại" : "✓ Hoàn thành"}
-      </button>
-      <button type="button" disabled={busy} className={`${button} !min-h-10 !px-3`} onClick={() => onEdit(plan)}>Sửa</button>
-      <button type="button" className={`${button} !min-h-10 !px-3`} onClick={() => onView(plan)}>Xem chi tiết</button>
+    <div className="mt-auto flex gap-2">
+      {!completed && planUsesFund(plan) && !ready && <button type="button" disabled={busy} className={`${button} flex-1`} onClick={() => onView(plan)}><NavIcon name="plus" size={18} />Để dành</button>}
+      <button type="button" disabled={busy} onClick={() => onToggleCompleted(plan, !completed)} className={`${ready ? primary : button} flex-1`}>
+        <NavIcon name={completed ? "undo" : "check"} size={18} />{completed ? "Mở lại" : "Hoàn thành"}</button>
     </div>
   </article>;
 }
 
-export default function PlansPage({ store, addSignal = 0 }) {
+export default function PlansPage({ store, addSignal = 0, focusId = null, onFocused }) {
+  const toast = useToast();
   const confirm = useConfirm();
   const [filter, setFilter] = useState("active");
   const [horizon, setHorizon] = useState("short");
@@ -82,6 +74,10 @@ export default function PlansPage({ store, addSignal = 0 }) {
   useEffect(() => {
     if (addSignal !== lastSignal.current) { lastSignal.current = addSignal; setViewingId(null); setEditing(null); }
   }, [addSignal]);
+  useEffect(() => {
+    if (!focusId) return;
+    setEditing(undefined); setViewingId(focusId); onFocused?.();
+  }, [focusId, onFocused]);
   const [celebration, setCelebration] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState("");
@@ -118,6 +114,7 @@ export default function PlansPage({ store, addSignal = 0 }) {
     const doc = planDocument(next, original);
     await store.save(id || crypto.randomUUID(), doc);
     setError("");
+    toast(id ? "Đã cập nhật kế hoạch" : `Đã tạo kế hoạch: ${doc.title}`);
     reveal(doc);
   }
 
@@ -150,15 +147,28 @@ export default function PlansPage({ store, addSignal = 0 }) {
     await persist(plan, { tasks: plan.tasks.map((task) => task.id === taskId ? { ...task, done: checked } : task) }, "Chưa lưu được đầu việc.");
   }
 
+  async function changeSavings(plan, delta) {
+    let patch;
+    try { patch = planSavingsPatch(plan, delta); } catch (reason) { setError(reason.message); return false; }
+    const saved = await persist(plan, patch, "Chưa lưu được số tiền để dành.");
+    if (saved) toast(`${delta > 0 ? "Đã để dành thêm" : "Đã rút"} ${formatMoney(Math.abs(delta))}, tổng ${formatMoney(patch.savedAmount)}`);
+    return saved;
+  }
+
   async function moveHorizon(plan) {
     const next = planHorizon(plan) === "long" ? "short" : "long";
     if (await persist(plan, { horizon: next }, "Chưa chuyển được kế hoạch.")) setHorizon(next);
   }
 
   async function removePlan(plan) {
-    if (busyId || !await confirm({ title: "Xóa kế hoạch?", message: `Xóa “${plan.title}” và các đầu việc? Không thể hoàn tác.`, confirmLabel: "Xóa kế hoạch", destructive: true })) return;
+    if (busyId || !await confirm({ title: "Xóa kế hoạch?", message: `Xóa “${plan.title}” và các đầu việc?`, confirmLabel: "Xóa kế hoạch", destructive: true })) return;
     setBusyId(plan.id); setError("");
-    try { await store.remove(plan.id); setViewingId(null); }
+    const { id, ...data } = plan;
+    try {
+      await store.remove(plan.id); setViewingId(null);
+      toast(`Đã xóa kế hoạch: ${plan.title}`, { action: { label: "Hoàn tác",
+        run: () => store.save(id, data).catch(() => toast("Chưa khôi phục được kế hoạch.", { tone: "error" })) } });
+    }
     catch (reason) { setError(reason?.message || "Chưa xóa được kế hoạch."); }
     finally { setBusyId(null); }
   }
@@ -167,22 +177,14 @@ export default function PlansPage({ store, addSignal = 0 }) {
     {(error || store.error) && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/30 dark:text-rose-300">{error || store.error}</p>}
     {notice && <p role="status" className="flex items-center justify-between gap-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
       <span>{notice}</span><button type="button" className="shrink-0 font-bold underline" onClick={() => { resetFilters(); setNotice(""); }}>Bỏ lọc</button></p>}
-    <div role="tablist" aria-label="Loại kế hoạch" className="flex min-w-0 w-full gap-2 sm:w-auto">
-      {PLAN_HORIZONS.map(({ value, label, description }) => {
-        const selected = horizon === value;
-        return <button key={value} id={`plan-tab-${value}`} type="button" role="tab" aria-selected={selected} aria-controls="plan-panel" title={description}
-          onClick={() => setHorizon(value)} className={`${selected ? primary : button} flex-1 sm:min-w-36 sm:flex-none`}>
-          {label}
-          <span className={`rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${selected ? "bg-white/25 text-white" : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"}`}>{horizonCounts[value]}</span>
-        </button>;
-      })}
-    </div>
+    <Segmented tabs label="Loại kế hoạch" idPrefix="plan-tab" controls="plan-panel" value={horizon} onChange={setHorizon} className="w-full sm:w-80"
+      options={PLAN_HORIZONS.map(({ value, label, description }) => ({ value, label, title: description, count: horizonCounts[value] }))} />
     <div id="plan-panel" role="tabpanel" aria-labelledby={`plan-tab-${horizon}`} className="grid min-w-0 gap-3 sm:gap-5">
       <FinanceCards compact items={[
-        { label: "Kế hoạch đã hoàn thành", value: `${summary.completedCount}/${summary.activeCount + summary.completedCount}`, color: "green", symbol: "✓" },
-        { label: "Cần chuẩn bị", value: summary.target, color: "blue", symbol: "◎" },
-        { label: "Tổng chi phí đã chuẩn bị", value: summary.prepared, color: "green", symbol: "↗" },
-        { label: "Còn thiếu", value: summary.remaining, color: "amber", symbol: "◔" },
+        { label: "Cần chuẩn bị", value: summary.target },
+        { label: "Đã chuẩn bị", value: summary.prepared, color: "green" },
+        { label: "Còn thiếu", value: summary.remaining, color: summary.remaining ? "amber" : "" },
+        { label: "Đã hoàn thành", value: `${summary.completedCount}/${summary.activeCount + summary.completedCount} kế hoạch` },
       ]} />
       <PlanFilters
         query={query} onQueryChange={setQuery}
@@ -193,16 +195,15 @@ export default function PlansPage({ store, addSignal = 0 }) {
         resultCount={plans.length}
       />
       {store.rows.length === 0 ? <section className={`${panel} grid justify-items-center gap-3 py-12 text-center`}>
-        <span className="grid size-16 place-items-center rounded-2xl bg-emerald-50 text-3xl text-emerald-700 dark:bg-emerald-950/40">✦</span>
-        <h2 className="text-lg font-extrabold">Một kế hoạch bắt đầu từ hôm nay</h2>
-        <p className={`max-w-md ${muted}`}>Tạo mục tiêu đầu tiên, ước tính số tiền và ngày muốn hoàn thành. Bạn có thể chia mục tiêu thành những đầu việc nhỏ.</p>
-        <button type="button" className={primary} onClick={() => setEditing(null)}>+ Tạo kế hoạch đầu tiên</button>
+        <h2 className="text-lg font-extrabold">Chưa có kế hoạch nào</h2>
+        <p className={`max-w-md ${muted}`}>Đặt tên, số tiền cần và ngày muốn xong. Việc lớn thì chia thành từng đầu việc có chi phí.</p>
+        <button type="button" className={primary} onClick={() => setEditing(null)}>Tạo kế hoạch đầu tiên</button>
       </section> : plans.length === 0 ? <section className={`${panel} grid justify-items-center gap-3 py-10 text-center`}>
         <h2 className="text-base font-extrabold">{filtersActive ? "Không có kế hoạch phù hợp với bộ lọc" : `Chưa có kế hoạch ${horizonLabel} đang thực hiện`}</h2>
         {filtersActive && <p className={muted}>Thử bỏ lọc để xem toàn bộ kế hoạch {horizonLabel}.</p>}
         <div className="flex flex-wrap justify-center gap-2">
           {filtersActive && <button type="button" className={button} onClick={resetFilters}>Bỏ lọc</button>}
-          <button type="button" className={primary} onClick={() => setEditing(null)}>+ Tạo kế hoạch {horizonLabel}</button>
+          <button type="button" className={primary} onClick={() => setEditing(null)}>Tạo kế hoạch {horizonLabel}</button>
         </div>
       </section> :
         <div className="grid min-w-0 items-stretch gap-3 sm:gap-4 lg:grid-cols-2 2xl:grid-cols-3">
@@ -212,9 +213,9 @@ export default function PlansPage({ store, addSignal = 0 }) {
         </div>}
     </div>
     <LoadMoreButton remaining={paging.remaining} batch={10} onClick={paging.loadMore} noun="kế hoạch" />
-    <p className={`text-xs ${muted}`}>Các kế hoạch và tiền đã chuẩn bị là số liệu theo dõi riêng; chỉ giao dịch thật trong Thu nhập/Chi tiêu mới ảnh hưởng đến báo cáo tài chính.</p>
+    <p className={`text-xs ${muted}`}>Tiền chuẩn bị chỉ để theo dõi, không tính vào thu chi.</p>
     {viewingPlan && <PlanDetailsDialog plan={viewingPlan} busy={busyId !== null} onClose={() => setViewingId(null)} onEdit={(p) => { setViewingId(null); setEditing(p); }}
-      onToggleTask={toggleTask} onToggleCompleted={toggleCompleted} onMoveHorizon={moveHorizon} onRemove={removePlan} />}
+      onToggleTask={toggleTask} onToggleCompleted={toggleCompleted} onMoveHorizon={moveHorizon} onChangeSavings={changeSavings} error={error} onRemove={removePlan} />}
     {editing !== undefined && <PlanDialog plan={editing} horizon={horizon} onSave={savePlan} onClose={() => setEditing(undefined)} />}
     {celebration && <CelebrationDialog plan={celebration} onClose={() => setCelebration(null)} />}
   </div>;

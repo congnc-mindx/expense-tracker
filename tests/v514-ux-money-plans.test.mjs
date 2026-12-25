@@ -35,7 +35,7 @@ test("Tổng kết có ba chế độ, bảng 12 tháng tách khỏi biểu đ�
   const summary = read("pages/SummaryPage.jsx");
   const year = read("pages/YearSummaryPage.jsx");
   const layout = read("components/finance/FinanceLayout.jsx");
-  assert.match(summary, /onModeChange\("twelve"\)/);
+  assert.match(summary, /value: "twelve", label: "Mục tiêu"/);
   assert.match(summary, /view=\{mode === "twelve" \? "table" : "analytics"\}/);
   assert.match(year, /view === "table"/);
   assert.match(year, /view !== "table"/);

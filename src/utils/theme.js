@@ -9,6 +9,6 @@ export function storedDark() {
 }
 export function applyTheme(dark) {
   document.documentElement.classList.toggle("dark", dark);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0f172a" : "#ffffff");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#16221d" : "#ffffff");
   try { window.localStorage.setItem(KEY, dark ? "1" : "0"); } catch { /* storage may be blocked */ }
 }

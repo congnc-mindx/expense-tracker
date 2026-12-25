@@ -27,7 +27,7 @@ test("Quản lý danh mục chặn xóa khi đã có giao dịch hoặc hạn m�
   const editor = read("src/components/settings/CategoryEditorDialog.jsx");
   const groups = read("src/components/settings/GroupManagerDialog.jsx");
   assert.match(categories, /usedCategoryIds\.includes\(id\)/);
-  assert.match(categories, /saving \|\| usedCategoryIds\.includes\(cat\.id\)/);
+  assert.match(categories, /\{!usedCategoryIds\.includes\(cat\.id\) && <button/);
   assert.match(categories, /toggleCategory/);
   assert.match(categories, /removeCategory/);
   assert.match(categories, /GroupManagerDialog/);

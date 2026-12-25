@@ -4,7 +4,9 @@ import MobileFilters from "../components/common/MobileFilters";
 import { aggregatePeople, OCCASIONS } from "../utils/social";
 import { filterSocialPeople } from "../utils/socialView";
 import { formatMoney } from "../utils/money";
-import { panel, input, muted } from "../components/finance/ui";
+import FinanceCards from "../components/finance/FinanceCards";
+import SearchInput from "../components/common/SearchInput";
+import { panel, muted } from "../components/finance/ui";
 import SocialEntryModal from "../components/social/SocialEntryModal";
 import SocialQuickEntry from "../components/social/SocialQuickEntry";
 import SocialHistoryDialog from "../components/social/SocialHistoryDialog";
@@ -52,34 +54,20 @@ export default function SocialLedgerPage({ store, addSignal = 0 }) {
   return (
     <div className="grid min-w-0 max-w-full gap-3 sm:gap-6">
       {store.error && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950 dark:text-rose-300">{store.error}</p>}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {[
-          ["Số người liên hệ", String(people.length), "text-slate-800 dark:text-slate-100"],
-          ["Mình đã gửi", formatMoney(sum(store.rows, "given")), "text-amber-600 dark:text-amber-400", "Đã tính vào chi"],
-          ["Họ đã gửi", formatMoney(sum(store.rows, "received")), "text-emerald-700 dark:text-emerald-400", "Không tính vào thu nhập"],
-        ].map(([label, value, color, hint]) => (
-          <section key={label} className={`${panel} !p-4 first:col-span-2 sm:!p-6 sm:first:col-span-1`}>
-            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">{label}</p>
-            <p className={`mt-1 break-words text-lg font-extrabold tabular-nums sm:mt-2 sm:text-2xl ${color}`}>{value}</p>
-            {hint && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{hint}</p>}
-          </section>
-        ))}
-      </div>
+      <FinanceCards columns={3} items={[
+        { label: "Mình đã gửi", value: sum(store.rows, "given"), color: "amber", hint: "Đã tính vào chi" },
+        { label: "Họ đã gửi", value: sum(store.rows, "received"), color: "green", hint: "Không tính vào thu nhập" },
+        { label: "Số người", value: `${people.length} người`, wide: true },
+      ]} />
       <section className={panel}>
-        <div className="mb-3 grid min-w-0 gap-2 sm:mb-4 sm:gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.6fr)_minmax(170px,1fr)_minmax(170px,1fr)] lg:items-end">
-          <label className="grid min-w-0 gap-1.5 text-sm font-semibold sm:col-span-2 lg:col-span-1"><span className="sr-only sm:not-sr-only">Tìm người</span>
-            <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Nhập tên người…" className={input} />
-          </label>
+        <div className="mb-3 grid min-w-0 gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_12rem_12rem]">
+          <SearchInput aria-label="Tìm người" value={search} onChange={setSearch} placeholder="Tìm tên người" className="sm:col-span-2 lg:col-span-1" />
           <MobileFilters active={Boolean(groupFilter) + Boolean(occasionFilter)} onReset={() => { setGroupFilter(""); setOccasionFilter(""); }}>
-          <label className="grid min-w-0 gap-1.5 text-sm font-semibold">Nhóm
             <SmartSelect label="Nhóm quan hệ" value={groupFilter} onChange={setGroupFilter} options={[{ value: "", label: "Tất cả nhóm" }, ...groups.map((group) => ({ value: group, label: group }))]} />
-          </label>
-          <label className="grid min-w-0 gap-1.5 text-sm font-semibold">Dịp
             <SmartSelect label="Dịp" value={occasionFilter} onChange={setOccasionFilter} options={[{ value: "", label: "Tất cả dịp" }, ...OCCASIONS.map((occasion) => ({ value: occasion.id, label: occasion.label }))]} />
-          </label>
           </MobileFilters>
         </div>
-        <p className={`mb-4 text-sm ${muted}`}>{filtered.length} người · {visibleEntries.length} khoản phù hợp{search || groupFilter || occasionFilter ? ` · Họ gửi ${formatMoney(sum(visibleEntries, "received"))} · Mình gửi ${formatMoney(sum(visibleEntries, "given"))}` : ""}</p>
+        <p className={`mb-3 ${muted}`}>{filtered.length} người, {visibleEntries.length} khoản{search || groupFilter || occasionFilter ? `. Họ gửi ${formatMoney(sum(visibleEntries, "received"))}, mình gửi ${formatMoney(sum(visibleEntries, "given"))}` : ""}</p>
         {store.loading ? <p className={muted}>Đang tải sổ mừng…</p> :
           <>
             <SocialPeopleTable people={paging.visible} occasion={occasionFilter} onSelect={setSelected} />

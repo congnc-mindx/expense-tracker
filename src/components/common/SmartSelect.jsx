@@ -1,5 +1,7 @@
 import { useId, useMemo, useRef, useState } from "react";
 import FloatingPanel from "./FloatingPanel";
+import NavIcon from "../finance/NavIcon";
+import { input } from "../finance/ui";
 
 /** Shared dropdown. In accordionGroups mode, group headings expand their own options in place. */
 export default function SmartSelect({
@@ -75,9 +77,9 @@ export default function SmartSelect({
           setOpen(true);
         }
       }}
-      className={`flex min-h-11 w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-left text-sm font-semibold text-slate-900 shadow-sm transition-colors hover:border-emerald-400 hover:bg-emerald-50/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:hover:border-emerald-500 dark:hover:bg-slate-900 dark:focus-visible:outline-emerald-500 ${className}`}>
+      className={`${input} flex cursor-pointer items-center justify-between gap-2 text-left !font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${className}`}>
       <span className="min-w-0 truncate">{selected?.label ?? "Chọn..."}</span>
-      {showIndicator && <span aria-hidden="true" className={`shrink-0 text-xs text-slate-500 transition-transform ${open ? "rotate-180" : ""}`}>▾</span>}
+      {showIndicator && <NavIcon name="down" size={18} className={`text-slate-500 transition-transform dark:text-slate-400 ${open ? "rotate-180" : ""}`} />}
     </button>
     <FloatingPanel anchorRef={triggerRef} open={open} onClose={close}>
       <div id={listId} role={accordion ? "dialog" : "listbox"} aria-label={label} className="grid gap-0.5">
@@ -86,11 +88,11 @@ export default function SmartSelect({
             ? <button type="button" aria-expanded={expandedGroup === groupIndex}
                 aria-controls={expandedGroup === groupIndex ? `${listId}-group-${groupIndex}` : undefined}
                 onClick={() => toggleGroup(groupIndex)}
-                className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs font-bold uppercase tracking-wide transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-emerald-600 dark:hover:bg-slate-700 ${expandedGroup === groupIndex ? "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-100" : "text-slate-500 dark:text-slate-400"}`}>
+                className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-[13px] font-semibold transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-emerald-600 dark:hover:bg-slate-700 ${expandedGroup === groupIndex ? "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-100" : "text-slate-500 dark:text-slate-400"}`}>
                 <span>{group.heading}</span>
-                <span aria-hidden="true" className="text-base font-normal">{expandedGroup === groupIndex ? "−" : "+"}</span>
+                <NavIcon name="down" size={16} className={`transition-transform ${expandedGroup === groupIndex ? "rotate-180" : ""}`} />
               </button>
-            : <p className="px-3 pb-1 pt-2.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">{group.heading}</p>)}
+            : <p className="px-3 pb-1 pt-2.5 text-xs font-semibold text-slate-500 dark:text-slate-400">{group.heading}</p>)}
           {(!accordion || expandedGroup === groupIndex) && <div
             id={accordion ? `${listId}-group-${groupIndex}` : undefined}
             role={accordion ? "listbox" : undefined} aria-label={group.heading || label}
@@ -100,8 +102,8 @@ export default function SmartSelect({
               onMouseEnter={() => setActive(visible.findIndex((opt) => opt.value === item.value))}
               onClick={() => choose(item)}
               className={`flex min-h-10 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors disabled:opacity-40 ${String(item.value) === String(value) ? "bg-emerald-50 font-bold text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300" : active === visible.findIndex((opt) => opt.value === item.value) ? "bg-slate-100 dark:bg-slate-700" : "hover:bg-slate-100 dark:hover:bg-slate-700"}`}>
-              <span className="w-4 shrink-0 text-emerald-600 dark:text-emerald-400">{String(item.value) === String(value) ? "✓" : ""}</span>
-              <span className="min-w-0 truncate">{item.label}</span>
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              {String(item.value) === String(value) && <NavIcon name="check" size={16} className="text-emerald-600 dark:text-emerald-400" />}
             </button>)}
           </div>}
         </div>)}

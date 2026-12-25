@@ -41,14 +41,14 @@ test("Dữ liệu yearPlans cũ vẫn hợp lệ; tiền âm và sai tháng bị
 
 test("Mục tiêu được đặt lại trong Tổng kết và vẫn lưu theo từng tháng qua Firebase", () => {
   assert.doesNotMatch(source("pages/SettingsPage.jsx"), /Mục tiêu năm|YearGoalsSettingsPanel/);
-  assert.match(source("pages/SummaryPage.jsx"), />\s*Mục tiêu\s*</);
+  assert.match(source("pages/SummaryPage.jsx"), /label: "Mục tiêu"/);
   assert.match(source("pages/YearSummaryPage.jsx"), /YearGoalsDialog/);
   assert.match(source("components/finance/YearGoalsDialog.jsx"), /Cả 12 tháng/);
   assert.match(source("hooks/useYearPlan.js"), /runTransaction/);
 });
 
 test("Cài đặt chia vùng riêng, backup và danh mục giữ nguyên chức năng", () => {
-  assert.match(source("pages/SettingsPage.jsx"), /Sao lưu & dữ liệu/);
+  assert.match(source("pages/SettingsPage.jsx"), /label: "Sao lưu"/);
   assert.match(source("pages/SettingsPage.jsx"), /Danh mục/);
   assert.match(source("components/settings/DataBackupPanel.jsx"), /prepareRestore/);
   assert.match(source("components/settings/DataBackupPanel.jsx"), /downloadAnnualWorkbook/);

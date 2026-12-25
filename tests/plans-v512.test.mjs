@@ -43,8 +43,8 @@ test("Bộ chọn tháng/năm dùng hai tab riêng và không còn spinner số"
   const month = read("components/common/MonthPicker.jsx");
   const year = read("components/common/YearGrid.jsx");
   const date = read("components/common/DatePicker.jsx");
-  assert.match(month, /role="tablist"/);
-  assert.match(month, /setMode\("years"\)/);
+  assert.match(month, /<Segmented tabs/);
+  assert.match(month, /value: "years"/);
   for (const file of [month, year, date]) assert.doesNotMatch(file, /type="number"/);
 });
 
@@ -57,7 +57,7 @@ test("Tạo kế hoạch lên header, xem trực tiếp qua dialog và tích ho�
   assert.match(layout, /"plans"/);
   assert.match(page, /<PlanDetailsDialog/);
   assert.match(page, /Xem chi tiết/);
-  assert.match(page, /Tổng chi phí đã chuẩn bị/);
+  assert.match(page, /"Đã chuẩn bị"/);
   assert.match(detail, /onToggleTask/);
   assert.match(detail, /Sửa kế hoạch/);
 });

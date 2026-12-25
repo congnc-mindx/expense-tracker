@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 /** Shared floating surface for selectors and month navigation.
  * Uses a portal so parent tables/cards cannot clip the menu, even in dialogs.
  */
-export default function FloatingPanel({ anchorRef, open, onClose, children, maxHeight = 288, minWidth = 244, className = "" }) {
+export default function FloatingPanel({ anchorRef, open, onClose, children, maxHeight = 288, minRoom = 220, minWidth = 244, className = "" }) {
   const panelRef = useRef(null);
   const closeRef = useRef(onClose);
   useLayoutEffect(() => { closeRef.current = onClose; });
@@ -19,7 +19,7 @@ export default function FloatingPanel({ anchorRef, open, onClose, children, maxH
       if (!rect) return;
       const roomBelow = window.innerHeight - rect.bottom - 12;
       const roomAbove = rect.top - 12;
-      const upwards = roomBelow < Math.min(maxHeight, 220) && roomAbove > roomBelow;
+      const upwards = roomBelow < Math.min(maxHeight, minRoom) && roomAbove > roomBelow;
       const room = Math.max(100, upwards ? roomAbove : roomBelow);
       setPlace({
         position: "fixed",
@@ -48,12 +48,12 @@ export default function FloatingPanel({ anchorRef, open, onClose, children, maxH
       window.removeEventListener("resize", update);
       window.removeEventListener("scroll", update, true);
     };
-  }, [open, anchorRef, maxHeight, minWidth]);
+  }, [open, anchorRef, maxHeight, minRoom, minWidth]);
 
   if (!open || !container || !place) return null;
   const isDark = Boolean(anchorRef.current?.closest(".dark"));
   return createPortal(
-    <div data-floating-panel="true" ref={panelRef} style={place} className={`${isDark ? "dark" : ""} min-w-0 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-1.5 text-sm text-slate-800 shadow-2xl shadow-slate-950/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 ${className}`}>
+    <div data-floating-panel="true" ref={panelRef} style={place} className={`${isDark ? "dark" : ""} zw-pop min-w-0 overflow-y-auto overscroll-contain rounded-xl border border-slate-200 bg-white p-1.5 text-sm text-slate-800 shadow-xl shadow-slate-950/15 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 ${className}`}>
       {children}
     </div>, container,
   );

@@ -16,17 +16,15 @@ export default function PlanSavings({ plan, busy, onChange }) {
     setError("");
     if (await onChange(plan, sign * amount)) setText("");
   }
-  return <form className="mt-4 grid gap-2 rounded-xl border border-[#e1ebe4] p-3 dark:border-slate-700" onSubmit={(event) => { event.preventDefault(); apply(1); }}>
-    <label className="grid gap-1.5 text-sm font-bold">Ghi tiền để dành
-      <input className={`${input} font-normal tabular-nums`} inputMode="decimal" maxLength={24} placeholder="500" value={text} disabled={busy}
-        onChange={(event) => { setText(event.target.value); setError(""); }} /></label>
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <span className="text-xs text-emerald-700 dark:text-emerald-400" aria-live="polite">{amount === null ? "500 = 500.000 đ" : Number.isFinite(amount) ? `= ${formatMoney(amount)}` : "Số tiền chưa hợp lệ"}</span>
-      <span className="flex gap-2">
-        {saved > 0 && <button type="button" className={button} disabled={busy} onClick={() => apply(-1)}>Rút ra</button>}
-        <button type="submit" className={primary} disabled={busy}>+ Để dành</button>
-      </span>
+  return <form className="grid gap-1.5 border-t border-slate-200 pt-5 dark:border-slate-800" onSubmit={(event) => { event.preventDefault(); apply(1); }}>
+    <label htmlFor="plan-savings" className="text-base font-bold">Tiền để dành</label>
+    <div className="flex flex-wrap gap-2">
+      <input id="plan-savings" className={`${input} !w-auto flex-[1_1_8rem] tabular-nums`} inputMode="decimal" maxLength={24} placeholder="500" value={text} disabled={busy}
+        onChange={(event) => { setText(event.target.value); setError(""); }} />
+      {saved > 0 && <button type="button" className={button} disabled={busy} onClick={() => apply(-1)}>Rút ra</button>}
+      <button type="submit" className={primary} disabled={busy}>Để dành</button>
     </div>
-    {error && <p role="alert" className="text-xs font-semibold text-rose-600 dark:text-rose-400">{error}</p>}
+    {error ? <p role="alert" className="text-xs font-semibold leading-5 text-rose-600 dark:text-rose-400">{error}</p>
+      : <p aria-live="polite" className={`text-xs leading-5 ${amount === null ? "text-slate-500 dark:text-slate-400" : Number.isFinite(amount) ? "font-semibold text-emerald-700 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>{amount === null ? "Nhập 500 là 500.000 đ" : Number.isFinite(amount) ? `= ${formatMoney(amount)}` : "Số tiền chưa hợp lệ"}</p>}
   </form>;
 }

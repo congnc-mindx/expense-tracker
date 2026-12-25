@@ -14,7 +14,7 @@ const expense = [
 export const EXPENSE_CATEGORIES = expense.map(([id,name,groupId,icon])=>({id,name,groupId,icon,type:'expense'}));
 export const INCOME_CATEGORIES = [
   ['salary','Lương'],['mindx','MindX'],['colorful','Colorful Music'],['pyramid','Pyramid'],['external','Thu ngoài'],['other_income','Thu khác']
-].map(([id,name])=>({id,name,groupId:'income',icon:'↙',type:'income'}));
+].map(([id,name])=>({id,name,groupId:'income',icon:'💵',type:'income'}));
 export function getCategoryById(id) {
  return [...EXPENSE_CATEGORIES,...INCOME_CATEGORIES].find(item=>item.id===id) || {id, name:'Không xác định',groupId:'other',icon:'•',type:'expense'};
 }

@@ -17,7 +17,15 @@ export default function useModalDialog(onClose, busy = false) {
   async function requestClose() {
     if (busyRef.current) return;
     if (dirty.current && !await confirm({ title: "Bỏ nội dung đang nhập?", message: "Nội dung bạn vừa nhập chưa được lưu.", confirmLabel: "Bỏ nội dung", cancelLabel: "Nhập tiếp", destructive: true })) return;
-    callback.current();
+    leave();
+  }
+  /** Let the closing transition play, then hand over to React. */
+  function leave() {
+    const dialog = ref.current;
+    if (!dialog || "closing" in dialog.dataset) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { callback.current(); return; }
+    dialog.dataset.closing = "";
+    window.setTimeout(() => callback.current(), 140);
   }
   const request = useRef(requestClose);
   useEffect(() => { request.current = requestClose; });
@@ -39,7 +47,7 @@ export default function useModalDialog(onClose, busy = false) {
         event.clientY < bounds.top ||
         event.clientY > bounds.bottom
       ) {
-        if (!dirty.current) { callback.current(); return; }
+        if (!dirty.current) { request.current(); return; }
         // Let this tap finish first, or its click would land on (and dismiss) the question.
         window.addEventListener("pointerup", () => window.setTimeout(() => request.current(), 60), { once: true });
       }
@@ -64,6 +72,7 @@ export default function useModalDialog(onClose, busy = false) {
   }, []);
   return {
     ref,
+    requestClose,
     onCancel: (event) => {
       event.preventDefault();
       requestClose();
